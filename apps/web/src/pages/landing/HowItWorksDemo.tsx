@@ -47,8 +47,8 @@ const PICKERS = [
 const DEMO_PRESETS = ['80s', 'disney', 'top-hits-global'];
 const ANSWERS = ['Blinding Lights', 'Take On Me', 'Africa', 'Levitating'];
 const RIGHT_ANSWER = 1;
-/** Tile colours for the four answers, skipping the teal that looks like a right answer. */
-const ANSWER_TILES = [TILE_COLORS[0], TILE_COLORS[1], TILE_COLORS[3], TILE_COLORS[5]];
+/** Tile colours for the four answers, the same as in a real round. */
+const ANSWER_TILES = TILE_COLORS.slice(0, 4);
 
 export function usePrefersReducedMotion(): boolean {
   const query = '(prefers-reduced-motion: reduce)';
