@@ -67,7 +67,7 @@ function ModeTile({
 }
 
 /** One More options row: a plain label on the left, its control on the right (stacked on phones). */
-function OptionRow({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
+function OptionRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Box
       sx={{
@@ -77,7 +77,7 @@ function OptionRow({ label, children }: { label: React.ReactNode; children: Reac
         gap: { xs: 1, sm: 2 },
       }}
     >
-      <Typography component="div" fontWeight={700} sx={{ fontSize: '1.05rem', pt: { sm: 1 } }}>
+      <Typography fontWeight={700} sx={{ fontSize: '1.05rem', pt: { sm: 1 } }}>
         {label}
       </Typography>
       <Box sx={{ minWidth: 0, maxWidth: 420 }}>{children}</Box>
@@ -174,14 +174,7 @@ export function GameSettingsCard({
                 />
               </Box>
             </OptionRow>
-            <OptionRow
-              label={
-                <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.25, mt: { sm: -0.75 } }}>
-                  Catch-up rules
-                  <RulesButton settings={settings} label="How scoring and catch-up rules work" />
-                </Box>
-              }
-            >
+            <OptionRow label="Catch-up rules">
               <CatchUpSegment
                 value={settings.catchUpRules ?? true}
                 onChange={(catchUpRules) => onChange({ catchUpRules })}
