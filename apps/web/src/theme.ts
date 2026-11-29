@@ -7,18 +7,19 @@ const body = '"Outfit", system-ui, sans-serif';
 export const INK = '#14213F';
 
 /**
- * Vibrant accent set used for the trivia answer tiles. The palette is anchored
- * around blue and stays in cool territory (blue, cyan, teal, indigo, sky) with
- * a single warm amber for contrast. Order matters: option 0..3 map in turn, so
- * the first four are kept clearly distinct.
+ * The answer tile colours, option 0..3 in turn: four clearly different hues
+ * so a room can call out "the red one!" and colour-blind players can still
+ * tell them apart. In the 2x2 grid red (top right) and green (bottom left)
+ * sit diagonally, never side by side, and each tile also has its own shape.
+ * The last two are only for rounds with more than four options.
  */
 export const TILE_COLORS = [
-  { bg: '#3A6BFF', shadow: '#2348C9', text: '#FFFFFF' }, // royal blue
-  { bg: '#00BFD8', shadow: '#0095AC', text: '#04303A' }, // cyan
-  { bg: '#16C79A', shadow: '#0E9E79', text: '#053D2E' }, // teal mint
-  { bg: '#6C5CE7', shadow: '#4F3FCB', text: '#FFFFFF' }, // indigo
+  { bg: '#3A6BFF', shadow: '#2348C9', text: '#FFFFFF' }, // blue
+  { bg: '#F2415F', shadow: '#C42242', text: '#FFFFFF' }, // red
+  { bg: '#16C79A', shadow: '#0E9E79', text: '#053D2E' }, // green
+  { bg: '#FFB020', shadow: '#D98E00', text: '#14213F' }, // amber
   { bg: '#2DB7FF', shadow: '#1488C9', text: '#04303A' }, // sky
-  { bg: '#FFB020', shadow: '#E0900A', text: '#14213F' }, // warm amber pop
+  { bg: '#6C5CE7', shadow: '#4F3FCB', text: '#FFFFFF' }, // indigo
 ] as const;
 
 /**
