@@ -40,6 +40,7 @@ function setup({
   durationMs = mode === 'typing' ? TYPING_MS : SPEED_MS,
   players = ['p1', 'p2'],
   questionSet = 'song',
+  catchUp = false,
 }: {
   tracks: NormalizedTrack[];
   mode?: GameMode;
@@ -47,6 +48,7 @@ function setup({
   durationMs?: number;
   players?: string[];
   questionSet?: QuestionSet;
+  catchUp?: boolean;
 }) {
   const events: Event[] = [];
   const progress: RoundProgressPayload[] = [];
@@ -55,7 +57,7 @@ function setup({
     onRoundProgress: (payload) => progress.push(payload),
     onRoundReveal: (payload) => events.push({ type: 'reveal', payload }),
     onGameEnd: (payload, reason) => events.push({ type: 'end', payload, reason }),
-  }, { questionSet });
+  }, { questionSet, catchUp });
   engine.setDisplayNames(new Map(players.map((id) => [id, id.toUpperCase()])));
 
   const last = <T extends Event['type']>(type: T) =>
@@ -290,6 +292,68 @@ describe('GameEngine: speed choice', () => {
 
     await vi.advanceTimersByTimeAsync(SPEED_MS);
     expect(engine.submitMcqAnswer('p1', correctOption(round))).toBe(false);
+  });
+});
+
+describe('GameEngine: catch-up rules', () => {
+  /** Plays every round; `answer` says who answers right at the start of each round. */
+  async function playAll(
+    s: ReturnType<typeof setup>,
+    rounds: number,
+    answer: (roundIndex: number) => string[],
+    players: string[],
+  ) {
+    await s.engine.start();
+    for (let r = 0; r < rounds; r++) {
+      const round = s.last('start');
+      const right = answer(r);
+      for (const id of players) {
+        s.engine.submitMcqAnswer(id, right.includes(id) ? correctOption(round) : wrongOption(round));
+      }
+      await vi.advanceTimersByTimeAsync(ALL_ANSWERED_REVEAL_DELAY_MS + BETWEEN_ROUNDS_DELAY_MS);
+    }
+    return s.events.filter((e) => e.type === 'reveal').map((e) => e.payload as RoundRevealPayload);
+  }
+
+  it('doubles the final stretch and announces it the round before', async () => {
+    const s = setup({ tracks: makeTracks('p1', 10), rounds: 6, catchUp: true });
+    const reveals = await playAll(s, 6, () => ['p1'], ['p1', 'p2']);
+
+    // Everyone answers the same way each round, so only the multiplier changes the points.
+    const base = reveals[0]!.roundScores.p1!;
+    expect(base).toBeGreaterThan(0);
+    expect(reveals.map((r) => r.roundScores.p1)).toEqual([base, base, base, base * 2, base * 2, base * 2]);
+    expect(reveals.map((r) => r.pointsMultiplier)).toEqual([1, 1, 1, 2, 2, 2]);
+    expect(reveals.map((r) => r.finalStretchNext)).toEqual([null, null, { rounds: 3 }, null, null, null]);
+    const starts = s.events.filter((e) => e.type === 'start').map((e) => (e.payload as RoundStartPayload).pointsMultiplier);
+    expect(starts).toEqual([1, 1, 1, 2, 2, 2]);
+  });
+
+  it('boosts the bottom half from round four, and shows who has it', async () => {
+    const players = ['p1', 'p2', 'p3', 'p4'];
+    const s = setup({ tracks: makeTracks('p1', 12), rounds: 10, players, catchUp: true });
+    const reveals = await playAll(s, 4, (r) => (r < 3 ? ['p1', 'p2'] : players), players);
+
+    const fourth = reveals[3]!;
+    expect(fourth.comebackPlayerIds.sort()).toEqual(['p3', 'p4']);
+    // Everyone answered right at the same moment; only the boost differs.
+    expect(fourth.roundScores.p3).toBe(Math.floor(fourth.roundScores.p1! * 1.5));
+    expect(fourth.roundScores.p4).toBe(fourth.roundScores.p3);
+    expect(fourth.roundScores.p2).toBe(fourth.roundScores.p1);
+    const statuses = s.events.filter((e) => e.type === 'start').at(3)!.payload as RoundStartPayload;
+    expect(statuses.players.filter((p) => p.comeback).map((p) => p.playerId).sort()).toEqual(['p3', 'p4']);
+    expect(reveals.slice(0, 3).every((r) => r.comebackPlayerIds.length === 0)).toBe(true);
+  });
+
+  it('plays classic scoring when off', async () => {
+    const players = ['p1', 'p2', 'p3', 'p4'];
+    const s = setup({ tracks: makeTracks('p1', 12), rounds: 6, players });
+    const reveals = await playAll(s, 6, (r) => (r < 3 ? ['p1'] : players), players);
+
+    const fourth = reveals[3]!;
+    expect(fourth.roundScores.p4).toBe(fourth.roundScores.p1);
+    expect(reveals.map((r) => r.pointsMultiplier)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(reveals.every((r) => r.comebackPlayerIds.length === 0 && r.finalStretchNext === null)).toBe(true);
   });
 });
 

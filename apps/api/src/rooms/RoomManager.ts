@@ -103,6 +103,7 @@ export class RoomManager {
         typingSpellingLeniency: DEFAULT_TYPING_SPELLING_LENIENCY,
         showOthersGuesses: false,
         questionSet: 'song',
+        catchUpRules: true,
         roomType,
       },
       players: new Map(),
@@ -328,6 +329,9 @@ export class RoomManager {
     if (settings.showOthersGuesses !== undefined) {
       room.settings.showOthersGuesses = settings.showOthersGuesses;
     }
+    if (typeof settings.catchUpRules === 'boolean') {
+      room.settings.catchUpRules = settings.catchUpRules;
+    }
     if (settings.questionSet === 'song' || settings.questionSet === 'trivia') {
       room.settings.questionSet = settings.questionSet;
     }
@@ -495,7 +499,7 @@ export class RoomManager {
           this.broadcastGameEvent(room, 'game:end', payload);
         },
       },
-      { questionSet: room.settings.questionSet },
+      { questionSet: room.settings.questionSet, catchUp: room.settings.catchUpRules ?? true },
     );
 
     engine.setDisplayNames(displayNames);
@@ -645,6 +649,7 @@ export class RoomManager {
         typingSpellingLeniency:
           room.settings.typingSpellingLeniency ?? DEFAULT_TYPING_SPELLING_LENIENCY,
         showOthersGuesses: room.settings.showOthersGuesses ?? false,
+        catchUpRules: room.settings.catchUpRules ?? true,
       },
       players,
       canStart: this.canStart(room),

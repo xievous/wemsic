@@ -5,6 +5,7 @@ import { Box, Button, ButtonBase, Card, CardContent, Chip, Collapse, Stack, Typo
 import type { LobbyState } from '@wemsic/shared';
 import { useState } from 'react';
 import {
+  CatchUpSegment,
   GuessVisibilitySegment,
   LeniencySegment,
   NumberField,
@@ -168,6 +169,12 @@ export function GameSettingsCard({
                   max={60}
                 />
               </Box>
+            </OptionRow>
+            <OptionRow label="Catch-up rules">
+              <CatchUpSegment
+                value={settings.catchUpRules ?? true}
+                onChange={(catchUpRules) => onChange({ catchUpRules })}
+              />
             </OptionRow>
             <OptionRow label="Others’ guesses">
               <Stack spacing={1}>

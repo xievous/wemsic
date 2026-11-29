@@ -46,6 +46,7 @@ export function PresenterView({
             progress={progress}
             typing={round.gameMode === 'typing'}
             question={round.trivia && TRIVIA_QUESTIONS[round.trivia]}
+            doublePoints={round.pointsMultiplier > 1}
             presenter
           />
 

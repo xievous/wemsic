@@ -5,6 +5,7 @@ import { Eko } from '../../components/eko/Eko';
 import { danceMove, roundFace } from '../../components/eko/ekoMood';
 import { RoundProgressBar } from '../../components/RoundProgressBar';
 import { popIn } from '../../styles/animations';
+import { ComebackTag, DoublePointsTag } from '../../components/CatchUpTags';
 import { EnableSoundButton, VolumeControl } from './SoundControls';
 
 /**
@@ -20,6 +21,8 @@ export function Stage({
   typing,
   question,
   presenter = false,
+  doublePoints = false,
+  boosted = false,
 }: {
   roomCode: string;
   roundIndex: number;
@@ -30,6 +33,10 @@ export function Stage({
   /** Trivia rounds: what this round asks. */
   question?: string;
   presenter?: boolean;
+  /** Final stretch: this round is worth double. */
+  doublePoints?: boolean;
+  /** This player has the comeback boost this round. */
+  boosted?: boolean;
 }) {
   const { enabled: audioEnabled, enableAudio, volume, setVolume, effectsOn, setEffectsOn } = useAudio();
   const seconds = (timeLeft / 1000).toFixed(1);
@@ -55,17 +62,21 @@ export function Stage({
       <Box sx={{ position: 'relative', pr: { sm: `${eko.sm + 16}px` } }}>
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
           <Box>
-            <Typography
-              sx={{
-                opacity: 0.8,
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                fontSize: presenter ? { xs: '1.1rem', sm: '1.5rem' } : { xs: '0.95rem', sm: '1.15rem' },
-              }}
-            >
-              Round {roundIndex + 1} of {totalRounds}
-            </Typography>
+            <Stack direction="row" alignItems="center" useFlexGap flexWrap="wrap" spacing={1}>
+              <Typography
+                sx={{
+                  opacity: 0.8,
+                  fontWeight: 700,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  fontSize: presenter ? { xs: '1.1rem', sm: '1.5rem' } : { xs: '0.95rem', sm: '1.15rem' },
+                }}
+              >
+                Round {roundIndex + 1} of {totalRounds}
+              </Typography>
+              {doublePoints && <DoublePointsTag size={presenter ? 'large' : 'default'} />}
+              {boosted && <ComebackTag />}
+            </Stack>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5, ml: -0.5 }}>
               {audioEnabled ? (
                 <VolumeControl

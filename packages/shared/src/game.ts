@@ -68,6 +68,11 @@ export interface RoomSettings {
   showOthersGuesses: boolean;
   /** Song-name rounds or a trivia mix; works with either game mode. */
   questionSet: QuestionSet;
+  /**
+   * Catch-up rules: right answers count most, the final stretch is worth
+   * double, and players in the bottom half get a comeback boost.
+   */
+  catchUpRules: boolean;
   /** Chosen at room creation and immutable afterwards. */
   roomType: RoomType;
 }
@@ -101,6 +106,8 @@ export interface RoundPlayerStatus {
   guessText?: string;
   /** Typing + visible guesses: player matched artist and/or title */
   guessedRight?: boolean;
+  /** Catch-up rules: this player's right answers get the comeback boost this round. */
+  comeback?: boolean;
 }
 
 export interface RoundProgressPayload {
@@ -121,6 +128,8 @@ export interface RoundStartPayload {
   options?: McqOption[];
   /** Trivia rounds only: what this round asks. */
   trivia?: TriviaKind;
+  /** 2 in the final stretch, otherwise 1. */
+  pointsMultiplier: number;
 }
 
 export interface RoundRevealPayload {
@@ -137,6 +146,12 @@ export interface RoundRevealPayload {
   betweenRoundsDelayMs: number;
   /** Trivia rounds only: the question and its answer as shown to players. */
   trivia?: { kind: TriviaKind; answer: string };
+  /** The multiplier this round was played at (2 in the final stretch). */
+  pointsMultiplier: number;
+  /** Who had the comeback boost this round. */
+  comebackPlayerIds: string[];
+  /** The next round starts the final stretch: worth announcing now. */
+  finalStretchNext: { rounds: number } | null;
 }
 
 export interface LeaderboardEntry {

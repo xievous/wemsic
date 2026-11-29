@@ -1,6 +1,7 @@
 import { Box, Stack, Typography } from '@mui/material';
 import VolumeUpRoundedIcon from '@mui/icons-material/VolumeUpRounded';
 import { COMPACT_ROSTER_AFTER, TRIVIA_QUESTIONS, type RoundRevealPayload } from '@wemsic/shared';
+import { FinalStretchBanner, bonusNote } from '../../components/CatchUpTags';
 import { Eko } from '../../components/eko/Eko';
 import { revealMood } from '../../components/eko/ekoMood';
 import { PlayerAvatar } from '../../components/PlayerAvatar';
@@ -33,6 +34,9 @@ export function RoundReveal({
 }) {
   const myScore = reveal.roundScores[playerId] ?? 0;
   const scored = myScore > 0;
+  const bonus = scored
+    ? bonusNote(reveal.pointsMultiplier, reveal.comebackPlayerIds.includes(playerId))
+    : null;
   const mood = revealMood(roomCode, reveal.roundIndex, myScore, presenter);
   const eko = <Eko face={mood.face} move={mood.move} onDark />;
   const cover = presenter ? { xs: 120, sm: 220 } : { xs: 104, sm: 180 };
@@ -192,6 +196,11 @@ export function RoundReveal({
                   {scored ? `+${myScore} points` : 'No points this round'}
                 </Typography>
               </Box>
+              {bonus && (
+                <Typography sx={{ mt: 1, ml: 0.5, color: '#FFD27A', fontWeight: 700, fontSize: { xs: '1.05rem', sm: '1.2rem' } }}>
+                  {bonus}
+                </Typography>
+              )}
               {pickNote && (
                 <Typography sx={{ mt: 1, ml: 0.5, opacity: 0.85, fontWeight: 600, fontSize: '1.2rem' }}>
                   {pickNote}
@@ -204,6 +213,10 @@ export function RoundReveal({
           </Box>
         </Stack>
       </Box>
+
+      {reveal.finalStretchNext && (
+        <FinalStretchBanner rounds={reveal.finalStretchNext.rounds} presenter={presenter} />
+      )}
 
       <Box
         sx={{
