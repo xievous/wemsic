@@ -18,6 +18,15 @@ export const AWAY_PLAYER_REMOVAL_MS = 3 * 60_000;
 
 export const SPEED_CHOICE_MAX_POINTS = 1000;
 export const SPEED_CHOICE_MIN_POINTS = 100;
+/** Catch-up rules: a right speed-choice answer is worth this much before any speed bonus. */
+export const SPEED_CHOICE_RIGHT_POINTS = 500;
+
+/** Catch-up rules: the final stretch rounds are worth this many times the points. */
+export const FINAL_STRETCH_MULTIPLIER = 2;
+/** Catch-up rules: right answers from players in the bottom half are worth this much more. */
+export const COMEBACK_BOOST = 1.5;
+/** Catch-up rules: the boost starts on this round (0-based), once the standings mean something. */
+export const COMEBACK_FROM_ROUND = 3;
 
 export const TYPING_ARTIST_POINTS = 400;
 export const TYPING_TITLE_POINTS = 400;

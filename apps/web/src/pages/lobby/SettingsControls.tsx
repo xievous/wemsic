@@ -186,6 +186,29 @@ export function GuessVisibilitySegment({
   );
 }
 
+const CATCH_UP_OPTIONS = [
+  { value: true, title: 'On' },
+  { value: false, title: 'Off' },
+] as const;
+
+/** Catch-up rules on or off, with what they do. */
+export function CatchUpSegment({
+  value,
+  onChange,
+}: {
+  value: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <Stack spacing={1.25}>
+      <SegmentedControl<boolean> options={CATCH_UP_OPTIONS} value={value} onChange={onChange} />
+      <Typography variant="caption" color="text.secondary" sx={{ px: 0.25, lineHeight: 1.45 }}>
+        {value ? 'Players who fall behind can still catch up. Recommended.' : 'Classic scoring: every round is worth the same.'}
+      </Typography>
+    </Stack>
+  );
+}
+
 export function LeniencySegment({
   value,
   onChange,

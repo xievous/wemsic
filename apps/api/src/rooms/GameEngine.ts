@@ -7,7 +7,11 @@ import {
   MIN_ROUND_REMAINING_MS,
   TIMER_SHRINK_PER_SUBMISSION_RATIO,
   TYPING_BOTH_POINTS,
+  applyCatchUp,
   applyTypingTimeBonus,
+  comebackPlayerIds,
+  finalStretchStart,
+  roundPointsMultiplier,
   evaluateTypingSubmission,
   matchPlayerName,
   parseYearGuess,
@@ -64,6 +68,10 @@ interface ActiveRound {
   trivia: TriviaQuestion | null;
   /** Trivia typing: each player's final answer; credit is 1 when right, 0 when not. */
   triviaAnswers: Map<string, { credit: number; at: number }>;
+  /** Catch-up rules: 2 in the final stretch, otherwise 1. */
+  pointsMultiplier: number;
+  /** Catch-up rules: players whose right answers are boosted this round. */
+  comeback: Set<string>;
 }
 
 /** Trivia questions answered once (typing every year or name until one fits would be too easy). */
@@ -94,6 +102,7 @@ export class GameEngine {
   private isRevealing = false;
   private lastTriviaKind: TriviaKind | null = null;
   private questionSet: QuestionSet;
+  private catchUp: boolean;
 
   private onRoundStart: (payload: RoundStartPayload) => void;
   private onRoundProgress: (payload: RoundProgressPayload) => void;
@@ -114,9 +123,10 @@ export class GameEngine {
       onRoundReveal: (payload: RoundRevealPayload) => void;
       onGameEnd: (leaderboard: RoundRevealPayload['leaderboard'], reason: GameEndReason) => void;
     },
-    options: { questionSet?: QuestionSet } = {},
+    options: { questionSet?: QuestionSet; catchUp?: boolean } = {},
   ) {
     this.questionSet = options.questionSet ?? 'song';
+    this.catchUp = options.catchUp ?? false;
     this.pool = new TrackPool(tracks);
     for (const id of playerIds) this.scores.set(id, 0);
     this.onRoundStart = callbacks.onRoundStart;
@@ -455,6 +465,7 @@ export class GameEngine {
       const base = {
         playerId,
         displayName: this.displayNames.get(playerId) ?? 'Player',
+        ...(round?.comeback.has(playerId) ? { comeback: true } : {}),
       };
 
       if (this.gameMode === 'typing' && round?.trivia) {
@@ -588,6 +599,9 @@ export class GameEngine {
       typingVisibleGuesses: new Map(),
       trivia,
       triviaAnswers: new Map(),
+      // Standings going into the round decide the boost, so it can't change mid-round.
+      pointsMultiplier: roundPointsMultiplier(this.roundIndex, this.totalRounds, this.catchUp),
+      comeback: new Set(comebackPlayerIds(this.scores, this.roundIndex, this.catchUp)),
     };
 
     const payload: RoundStartPayload = {
@@ -600,6 +614,7 @@ export class GameEngine {
       players: this.buildPlayerStatuses(),
       options: this.gameMode === 'speed_choice' ? mcq.options : undefined,
       trivia: trivia?.kind,
+      pointsMultiplier: this.activeRound.pointsMultiplier,
     };
 
     this.onRoundStart(payload);
@@ -642,7 +657,7 @@ export class GameEngine {
           const optionId = (entry.answer as { optionId?: string })?.optionId;
           const correct = optionId === round.correctOptionId;
           const timeRemaining = Math.max(0, round.roundEndsAt - entry.submittedAt);
-          points = scoreSpeedChoice(correct, timeRemaining, this.roundDurationMs);
+          points = scoreSpeedChoice(correct, timeRemaining, this.roundDurationMs, this.catchUp);
         }
       } else if (round.trivia) {
         const answer = round.triviaAnswers.get(playerId);
@@ -657,6 +672,7 @@ export class GameEngine {
         points = scoreTypingProgress(prog, round.roundEndsAt, this.roundDurationMs);
       }
 
+      points = applyCatchUp(points, round.pointsMultiplier, round.comeback.has(playerId));
       roundScores[playerId] = points;
       this.scores.set(playerId, (this.scores.get(playerId) ?? 0) + points);
     }
@@ -672,6 +688,9 @@ export class GameEngine {
       leaderboard: this.getLeaderboardWithNames(),
       nextRoundStartsAt: Date.now() + BETWEEN_ROUNDS_DELAY_MS,
       betweenRoundsDelayMs: BETWEEN_ROUNDS_DELAY_MS,
+      pointsMultiplier: round.pointsMultiplier,
+      comebackPlayerIds: [...round.comeback],
+      finalStretchNext: this.finalStretchNext(),
     };
 
     this.onRoundReveal(payload);
@@ -679,6 +698,13 @@ export class GameEngine {
     this.isRevealing = false;
 
     this.schedule(() => void this.nextRound(), BETWEEN_ROUNDS_DELAY_MS);
+  }
+
+  /** At the reveal before the final stretch: how many rounds it lasts. */
+  private finalStretchNext(): RoundRevealPayload['finalStretchNext'] {
+    const start = finalStretchStart(this.totalRounds);
+    if (!this.catchUp || this.roundIndex + 1 !== start || start >= this.totalRounds) return null;
+    return { rounds: this.totalRounds - start };
   }
 
   private endGame(reason: GameEndReason): void {

@@ -1,5 +1,6 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { TRIVIA_QUESTIONS } from '@wemsic/shared';
+import { ComebackTag, DoublePointsTag, FinalStretchBanner, bonusNote } from '../../components/CatchUpTags';
 import { popIn } from '../../styles/animations';
 import { AnswerStatus, McqOptions, TypingInput } from './AnswerControls';
 import type { GameViewProps } from './types';
@@ -16,6 +17,7 @@ export function PadView({
   gameMode,
   round,
   reveal,
+  playerStatuses,
   timeLeft,
   progress,
   timerExpired,
@@ -31,14 +33,23 @@ export function PadView({
       <PadRoundScore
         score={score}
         pickNote={missedPickNote(gameMode, answers.selectedOption, score)}
+        bonus={score > 0 ? bonusNote(reveal.pointsMultiplier, reveal.comebackPlayerIds.includes(playerId)) : null}
+        finalStretchRounds={reveal.finalStretchNext?.rounds ?? null}
       />
     );
   }
   if (!round) return <CueingUpSpinner />;
 
   const isTyping = round.gameMode === 'typing';
+  const boosted = !!playerStatuses.find((p) => p.playerId === playerId)?.comeback;
   return (
     <Stack spacing={2.5}>
+      {(round.pointsMultiplier > 1 || boosted) && (
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+          {round.pointsMultiplier > 1 && <DoublePointsTag />}
+          {boosted && <ComebackTag />}
+        </Stack>
+      )}
       <Box
         sx={{
           display: 'flex',
@@ -113,7 +124,18 @@ export function PadView({
 }
 
 /** Between rounds on a pad: just this player's points; the answer is on the big screen. */
-function PadRoundScore({ score, pickNote }: { score: number; pickNote: string | null }) {
+function PadRoundScore({
+  score,
+  pickNote,
+  bonus,
+  finalStretchRounds,
+}: {
+  score: number;
+  pickNote: string | null;
+  /** Why the points were bigger: the final stretch, the comeback boost. */
+  bonus: string | null;
+  finalStretchRounds: number | null;
+}) {
   const scored = score > 0;
   return (
     <Stack spacing={2.5} alignItems="center" sx={{ py: { xs: 4, sm: 8 } }}>
@@ -141,7 +163,15 @@ function PadRoundScore({ score, pickNote }: { score: number; pickNote: string | 
         <Typography sx={{ opacity: 0.9 }}>
           {scored ? 'points' : (pickNote ?? 'Better luck next track')}
         </Typography>
+        {bonus && (
+          <Typography sx={{ mt: 1, color: '#FFE3A3', fontWeight: 700 }}>{bonus}</Typography>
+        )}
       </Box>
+      {finalStretchRounds !== null && (
+        <Box sx={{ width: '100%', maxWidth: 420 }}>
+          <FinalStretchBanner rounds={finalStretchRounds} />
+        </Box>
+      )}
       <Typography color="text.secondary" sx={{ textAlign: 'center' }}>
         Look at the big screen for the answer and the leaderboard.
       </Typography>

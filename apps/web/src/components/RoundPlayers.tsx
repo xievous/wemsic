@@ -1,6 +1,7 @@
 import { memo, useRef } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { COMPACT_ROSTER_AFTER, type GameMode, type RoundPlayerStatus, type TriviaKind } from '@wemsic/shared';
+import { ComebackBadge, ComebackTag } from './CatchUpTags';
 import { PlayerAvatar } from './PlayerAvatar';
 
 const HEADER_SX = { fontWeight: 700, fontSize: '1.4rem', fontFamily: '"Fredoka", sans-serif' } as const;
@@ -170,7 +171,10 @@ export const RoundPlayers = memo(function RoundPlayers({
                   transition: 'background-color 200ms ease',
                 }}
               >
-                <PlayerAvatar id={p.playerId} size={56} done={isTyping ? bothCorrect : done} />
+                <Box sx={{ position: 'relative' }}>
+                  <PlayerAvatar id={p.playerId} size={56} done={isTyping ? bothCorrect : done} />
+                  {p.comeback && <ComebackBadge />}
+                </Box>
                 <Typography fontWeight={700} noWrap sx={{ fontSize: '1.05rem', maxWidth: '100%' }}>
                   {isMe ? 'You' : p.displayName}
                 </Typography>
@@ -203,6 +207,7 @@ export const RoundPlayers = memo(function RoundPlayers({
                   {secondary}
                 </Typography>
               </Box>
+              {p.comeback && <ComebackTag short />}
               {isTyping ? (
                 <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
                   <StatusPill on={artistCorrect} label="Artist" />
@@ -213,6 +218,17 @@ export const RoundPlayers = memo(function RoundPlayers({
           );
         })}
       </Box>
+      {players.some((p) => p.comeback) && (
+        <Typography
+          component="div"
+          sx={{ mt: 1.5, px: 0.5, display: 'flex', alignItems: 'center', gap: 0.75, lineHeight: 1.4, fontSize: '0.95rem', fontWeight: 600, color: 'text.secondary' }}
+        >
+          <Box component="span" sx={{ position: 'relative', width: 22, height: 22, flexShrink: 0, '& > *': { top: 0, left: 0, width: 22, height: 22 } }}>
+            <ComebackBadge />
+          </Box>
+          Comeback boost: +50% on a right answer
+        </Typography>
+      )}
       {triviaTyping && (
         <Typography
           color="text.secondary"

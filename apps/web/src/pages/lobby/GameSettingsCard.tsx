@@ -5,11 +5,13 @@ import { Box, Button, ButtonBase, Card, CardContent, Chip, Collapse, Stack, Typo
 import type { LobbyState } from '@wemsic/shared';
 import { useState } from 'react';
 import {
+  CatchUpSegment,
   GuessVisibilitySegment,
   LeniencySegment,
   NumberField,
   QuestionSetSegment,
 } from './SettingsControls';
+import { RulesButton } from './RulesDialog';
 
 type RoomSettings = LobbyState['settings'];
 
@@ -100,9 +102,12 @@ export function GameSettingsCard({
   return (
     <Card sx={{ mb: 3 }}>
       <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
-        <Typography variant="h5" sx={{ ...TITLE_SX, mb: 2 }}>
-          Game
-        </Typography>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
+          <Typography variant="h5" sx={TITLE_SX}>
+            Game
+          </Typography>
+          <RulesButton settings={settings} />
+        </Stack>
         <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 1.5 }}>
           <ModeTile
             active={!typing}
@@ -169,6 +174,12 @@ export function GameSettingsCard({
                 />
               </Box>
             </OptionRow>
+            <OptionRow label="Catch-up rules">
+              <CatchUpSegment
+                value={settings.catchUpRules ?? true}
+                onChange={(catchUpRules) => onChange({ catchUpRules })}
+              />
+            </OptionRow>
             <OptionRow label="Others’ guesses">
               <Stack spacing={1}>
                 <GuessVisibilitySegment
@@ -203,9 +214,12 @@ export function GameSettingsSummary({ settings }: { settings: RoomSettings }) {
   return (
     <Card sx={{ mb: 3 }}>
       <CardContent sx={{ p: { xs: 2.5, sm: 3 }, '&:last-child': { pb: { xs: 2.5, sm: 3 } } }}>
-        <Typography variant="h5" sx={{ ...TITLE_SX, mb: 1.5 }}>
-          Game
-        </Typography>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
+          <Typography variant="h5" sx={TITLE_SX}>
+            Game
+          </Typography>
+          <RulesButton settings={settings} />
+        </Stack>
         <Stack direction="row" spacing={1.5} alignItems="center">
           <Box sx={{ color: 'primary.main', display: 'flex', '& svg': { fontSize: 30 } }}>
             {typing ? <KeyboardRoundedIcon /> : <BoltRoundedIcon />}

@@ -1,6 +1,10 @@
 import {
+  COMEBACK_BOOST,
+  COMEBACK_FROM_ROUND,
+  FINAL_STRETCH_MULTIPLIER,
   SPEED_CHOICE_MAX_POINTS,
   SPEED_CHOICE_MIN_POINTS,
+  SPEED_CHOICE_RIGHT_POINTS,
   TYPING_ARTIST_POINTS,
   TYPING_BOTH_POINTS,
   TYPING_TITLE_POINTS,
@@ -19,15 +23,66 @@ import {
   titleMatchesGuess,
 } from './normalize.js';
 
+/**
+ * Points for a speed-choice answer. Classic: 100 to 1000 by speed alone.
+ * With catch-up rules, knowing the song counts most: 500 for a right answer
+ * plus up to 500 more for speed.
+ */
 export function scoreSpeedChoice(
   correct: boolean,
   timeRemainingMs: number,
   roundDurationMs: number,
+  catchUp = false,
 ): number {
   if (!correct) return 0;
   const ratio = Math.max(0, Math.min(1, timeRemainingMs / roundDurationMs));
+  if (catchUp) {
+    const speedPoints = SPEED_CHOICE_MAX_POINTS - SPEED_CHOICE_RIGHT_POINTS;
+    return SPEED_CHOICE_RIGHT_POINTS + Math.floor(speedPoints * ratio);
+  }
   const points = Math.floor(SPEED_CHOICE_MAX_POINTS * ratio);
   return Math.max(SPEED_CHOICE_MIN_POINTS, points);
+}
+
+/**
+ * The first round (0-based) of the final stretch, when points are doubled:
+ * the last three rounds, or just the last one in a game of five or fewer.
+ */
+export function finalStretchStart(totalRounds: number): number {
+  return totalRounds <= 5 ? totalRounds - 1 : totalRounds - 3;
+}
+
+/** How many times the points a round is worth: double in the final stretch. */
+export function roundPointsMultiplier(roundIndex: number, totalRounds: number, catchUp: boolean): number {
+  return catchUp && roundIndex >= finalStretchStart(totalRounds) ? FINAL_STRETCH_MULTIPLIER : 1;
+}
+
+/**
+ * Who gets the comeback boost this round: from the fourth round on, everyone
+ * in the bottom half of the standings going into it. A tie counts at the
+ * bottom of its places, so a crowd still on 0 all get it. Nobody gets it
+ * when nobody is ahead of them.
+ */
+export function comebackPlayerIds(
+  scores: ReadonlyMap<string, number>,
+  roundIndex: number,
+  catchUp: boolean,
+): string[] {
+  if (!catchUp || roundIndex < COMEBACK_FROM_ROUND || scores.size < 2) return [];
+  const all = [...scores.values()];
+  const topHalf = Math.ceil(scores.size / 2);
+  return [...scores.entries()]
+    .filter(([, score]) => {
+      const someoneAhead = all.some((other) => other > score);
+      const lowestPlace = all.filter((other) => other >= score).length;
+      return someoneAhead && lowestPlace > topHalf;
+    })
+    .map(([playerId]) => playerId);
+}
+
+/** A round's points after the final-stretch multiplier and any comeback boost. */
+export function applyCatchUp(points: number, multiplier: number, boosted: boolean): number {
+  return Math.floor(points * multiplier * (boosted ? COMEBACK_BOOST : 1));
 }
 
 export interface TypingSubmissionMatch {
