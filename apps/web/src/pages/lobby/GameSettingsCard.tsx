@@ -11,6 +11,7 @@ import {
   NumberField,
   QuestionSetSegment,
 } from './SettingsControls';
+import { RulesButton } from './RulesDialog';
 
 type RoomSettings = LobbyState['settings'];
 
@@ -66,7 +67,7 @@ function ModeTile({
 }
 
 /** One More options row: a plain label on the left, its control on the right (stacked on phones). */
-function OptionRow({ label, children }: { label: string; children: React.ReactNode }) {
+function OptionRow({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
     <Box
       sx={{
@@ -76,7 +77,7 @@ function OptionRow({ label, children }: { label: string; children: React.ReactNo
         gap: { xs: 1, sm: 2 },
       }}
     >
-      <Typography fontWeight={700} sx={{ fontSize: '1.05rem', pt: { sm: 1 } }}>
+      <Typography component="div" fontWeight={700} sx={{ fontSize: '1.05rem', pt: { sm: 1 } }}>
         {label}
       </Typography>
       <Box sx={{ minWidth: 0, maxWidth: 420 }}>{children}</Box>
@@ -101,9 +102,12 @@ export function GameSettingsCard({
   return (
     <Card sx={{ mb: 3 }}>
       <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
-        <Typography variant="h5" sx={{ ...TITLE_SX, mb: 2 }}>
-          Game
-        </Typography>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
+          <Typography variant="h5" sx={TITLE_SX}>
+            Game
+          </Typography>
+          <RulesButton settings={settings} />
+        </Stack>
         <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 1.5 }}>
           <ModeTile
             active={!typing}
@@ -170,7 +174,14 @@ export function GameSettingsCard({
                 />
               </Box>
             </OptionRow>
-            <OptionRow label="Catch-up rules">
+            <OptionRow
+              label={
+                <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.25, mt: { sm: -0.75 } }}>
+                  Catch-up rules
+                  <RulesButton settings={settings} label="How scoring and catch-up rules work" />
+                </Box>
+              }
+            >
               <CatchUpSegment
                 value={settings.catchUpRules ?? true}
                 onChange={(catchUpRules) => onChange({ catchUpRules })}
@@ -210,9 +221,12 @@ export function GameSettingsSummary({ settings }: { settings: RoomSettings }) {
   return (
     <Card sx={{ mb: 3 }}>
       <CardContent sx={{ p: { xs: 2.5, sm: 3 }, '&:last-child': { pb: { xs: 2.5, sm: 3 } } }}>
-        <Typography variant="h5" sx={{ ...TITLE_SX, mb: 1.5 }}>
-          Game
-        </Typography>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
+          <Typography variant="h5" sx={TITLE_SX}>
+            Game
+          </Typography>
+          <RulesButton settings={settings} />
+        </Stack>
         <Stack direction="row" spacing={1.5} alignItems="center">
           <Box sx={{ color: 'primary.main', display: 'flex', '& svg': { fontSize: 30 } }}>
             {typing ? <KeyboardRoundedIcon /> : <BoltRoundedIcon />}

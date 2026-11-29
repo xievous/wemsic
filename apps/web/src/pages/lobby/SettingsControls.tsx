@@ -203,9 +203,7 @@ export function CatchUpSegment({
     <Stack spacing={1.25}>
       <SegmentedControl<boolean> options={CATCH_UP_OPTIONS} value={value} onChange={onChange} />
       <Typography variant="caption" color="text.secondary" sx={{ px: 0.25, lineHeight: 1.45 }}>
-        {value
-          ? 'Knowing the song counts most, the last rounds are worth double, and players behind get +50% on right answers. Recommended.'
-          : 'Classic: points go by speed alone and every round is worth the same.'}
+        {value ? 'Players who fall behind can still catch up. Recommended.' : 'Classic scoring: every round is worth the same.'}
       </Typography>
     </Stack>
   );
