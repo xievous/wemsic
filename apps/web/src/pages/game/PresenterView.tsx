@@ -12,11 +12,14 @@ import { PresenterWaitingStage } from './Waiting';
 export function PresenterView({
   playerId,
   roomCode,
+  gameMode,
   round,
   reveal,
   playerStatuses,
   timeLeft,
   progress,
+  lastCall,
+  heat,
   revealProgress,
   showOthersGuesses,
 }: GameViewProps) {
@@ -28,6 +31,7 @@ export function PresenterView({
         playerId={playerId}
         revealProgress={revealProgress}
         presenter
+        speedChoice={gameMode === 'speed_choice'}
       />
     );
   }
@@ -47,6 +51,8 @@ export function PresenterView({
             typing={round.gameMode === 'typing'}
             question={round.trivia && TRIVIA_QUESTIONS[round.trivia]}
             doublePoints={round.pointsMultiplier > 1}
+            lastCall={lastCall}
+            heat={heat}
             presenter
           />
 

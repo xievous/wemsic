@@ -115,6 +115,8 @@ export interface RoundProgressPayload {
   roundEndsAt: number;
   roundDurationMs: number;
   players: RoundPlayerStatus[];
+  /** Final stretch: last call has cut the clock this round. */
+  lastCall?: boolean;
 }
 
 export interface RoundStartPayload {

@@ -1,7 +1,9 @@
 import {
   ALL_ANSWERED_REVEAL_DELAY_MS,
   BETWEEN_ROUNDS_DELAY_MS,
-  MIN_ROUND_PLAY_MS,
+  LAST_CALL_MIN_LEFT_MS,
+  SPEED_CHOICE_MAX_POINTS,
+  scoreSpeedChoice,
 } from '@wemsic/shared';
 import type {
   GameEndReason,
@@ -152,7 +154,7 @@ describe('GameEngine: round flow', () => {
   it('cancels a pending early reveal when destroyed', async () => {
     const { engine, events, last } = setup({ tracks: makeTracks('p1', 10) });
     await engine.start();
-    await vi.advanceTimersByTimeAsync(MIN_ROUND_PLAY_MS);
+    await vi.advanceTimersByTimeAsync(1_000);
     engine.submitMcqAnswer('p1', correctOption(last('start')));
     engine.submitMcqAnswer('p2', correctOption(last('start')));
 
@@ -252,37 +254,48 @@ describe('GameEngine: speed choice', () => {
     expect(events.map((e) => e.type)).toEqual(['start', 'reveal']);
   });
 
-  it('shortens the timer when someone answers, but not below the minimum play time', async () => {
-    const { engine, progress, last } = setup({
-      tracks: makeTracks('p1', 10),
-      players: ['p1', 'p2', 'p3'],
-    });
+  it('scores an instant right answer at full points', async () => {
+    const { engine, last } = setup({ tracks: makeTracks('p1', 10) });
     await engine.start();
     const round = last('start');
 
     engine.submitMcqAnswer('p1', correctOption(round));
-    const afterOne = progress.at(-1)!.roundEndsAt;
-    expect(afterOne).toBeLessThan(round.roundEndsAt);
-
     engine.submitMcqAnswer('p2', correctOption(round));
-    const afterTwo = progress.at(-1)!.roundEndsAt;
-    expect(afterTwo).toBeLessThanOrEqual(afterOne);
-    expect(afterTwo).toBeGreaterThanOrEqual(round.roundEndsAt - SPEED_MS + MIN_ROUND_PLAY_MS);
+    await vi.advanceTimersByTimeAsync(ALL_ANSWERED_REVEAL_DELAY_MS);
+
+    expect(last('reveal').roundScores).toEqual({ p1: SPEED_CHOICE_MAX_POINTS, p2: SPEED_CHOICE_MAX_POINTS });
   });
 
-  it('cuts the timer by the share who answered, whatever the room size', async () => {
-    const endAfterHalfAnswer = async (size: number) => {
-      const players = Array.from({ length: size }, (_, i) => `p${i + 1}`);
-      const { engine, progress, last } = setup({ tracks: makeTracks('p1', 10), players, durationMs: 60_000 });
+  it('keeps the clock steady as players answer outside the final stretch', async () => {
+    const { engine, progress, last } = setup({ tracks: makeTracks('p1', 10), players: ['p1', 'p2', 'p3'] });
+    await engine.start();
+    const round = last('start');
+
+    engine.submitMcqAnswer('p1', correctOption(round));
+    engine.submitMcqAnswer('p2', correctOption(round));
+    expect(progress.at(-1)).toMatchObject({ roundEndsAt: round.roundEndsAt });
+    expect(progress.at(-1)!.lastCall).toBeUndefined();
+  });
+
+  it("scores a fast player the same however slowly the others answer", async () => {
+    const fastScore = async (othersAfterMs: number) => {
+      const { engine, last } = setup({ tracks: makeTracks('p1', 10) });
       await engine.start();
       const round = last('start');
-      players.slice(0, size / 2).forEach((id) => engine.submitMcqAnswer(id, correctOption(round)));
-      const end = progress.at(-1)!.roundEndsAt - (round.roundEndsAt - 60_000);
+      engine.submitMcqAnswer('p1', correctOption(round));
+      await vi.advanceTimersByTimeAsync(othersAfterMs);
+      engine.submitMcqAnswer('p2', correctOption(round));
+      await vi.advanceTimersByTimeAsync(ALL_ANSWERED_REVEAL_DELAY_MS);
+      const { roundScores } = last('reveal');
       engine.destroy();
-      return end;
+      return roundScores;
     };
 
-    expect(await endAfterHalfAnswer(20)).toBe(await endAfterHalfAnswer(4));
+    const quick = await fastScore(1_000);
+    const slow = await fastScore(9_000);
+    expect(quick.p1).toBe(SPEED_CHOICE_MAX_POINTS);
+    expect(slow.p1).toBe(quick.p1);
+    expect(quick.p2).toBe(scoreSpeedChoice(true, SPEED_MS - 1_000, SPEED_MS));
   });
 
   it('rejects answers after the round has ended', async () => {
@@ -344,6 +357,56 @@ describe('GameEngine: catch-up rules', () => {
     const statuses = s.events.filter((e) => e.type === 'start').at(5)!.payload as RoundStartPayload;
     expect(statuses.players.filter((p) => p.comeback).map((p) => p.playerId).sort()).toEqual(['p3', 'p4']);
     expect(reveals.slice(0, 5).every((r) => r.comebackPlayerIds.length === 0)).toBe(true);
+  });
+
+  /** Four players, four rounds: the last one is the final stretch. Everyone ties going into it. */
+  async function intoFinalStretch() {
+    const players = ['p1', 'p2', 'p3', 'p4'];
+    const s = setup({ tracks: makeTracks('p1', 12), rounds: 4, players, catchUp: true });
+    await playAll(s, 3, () => players, players);
+    const round = s.last('start');
+    expect(round.pointsMultiplier).toBe(2);
+    return { ...s, round };
+  }
+
+  it('gives last call once, when half the players have answered in the final stretch', async () => {
+    const { engine, progress, round } = await intoFinalStretch();
+    const startedAt = round.roundEndsAt - SPEED_MS;
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    engine.submitMcqAnswer('p1', correctOption(round));
+    expect(progress.at(-1)).toMatchObject({ roundEndsAt: round.roundEndsAt });
+    expect(progress.at(-1)!.lastCall).toBeUndefined();
+
+    engine.submitMcqAnswer('p2', correctOption(round));
+    // Half of the 14s left is 7s, but the round never gets shorter than 2/3 of 15s.
+    expect(progress.at(-1)).toMatchObject({ roundEndsAt: startedAt + 10_000, lastCall: true });
+
+    engine.submitMcqAnswer('p3', correctOption(round));
+    expect(progress.at(-1)).toMatchObject({ roundEndsAt: startedAt + 10_000, lastCall: true });
+  });
+
+  it('leaves at least the minimum on the clock when last call comes late', async () => {
+    const { engine, progress, round } = await intoFinalStretch();
+    const startedAt = round.roundEndsAt - SPEED_MS;
+
+    await vi.advanceTimersByTimeAsync(8_000);
+    engine.submitMcqAnswer('p1', correctOption(round));
+    engine.submitMcqAnswer('p2', correctOption(round));
+    expect(progress.at(-1)).toMatchObject({ roundEndsAt: startedAt + 8_000 + LAST_CALL_MIN_LEFT_MS, lastCall: true });
+  });
+
+  it('scores from the full round even after last call', async () => {
+    const { engine, last, round } = await intoFinalStretch();
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    engine.submitMcqAnswer('p1', correctOption(round));
+    engine.submitMcqAnswer('p2', correctOption(round));
+    await vi.advanceTimersByTimeAsync(SPEED_MS);
+
+    const { roundScores } = last('reveal');
+    expect(roundScores.p1).toBe(2 * scoreSpeedChoice(true, SPEED_MS - 1_000, SPEED_MS, true));
+    expect(roundScores.p3).toBe(0);
   });
 
   it('plays classic scoring when off', async () => {

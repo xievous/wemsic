@@ -34,12 +34,15 @@ export const TYPING_BOTH_POINTS = 1000;
 
 export const MCQ_OPTION_COUNT = 4;
 
-/** MCQ: share of the round's full time cut once everyone has answered (scaled by the share answered) */
-export const TIMER_SHRINK_PER_SUBMISSION_RATIO = 0.45;
-export const MIN_ROUND_REMAINING_MS = 2000;
-/** Minimum time a preview plays before early round end (ms) */
-export const MIN_ROUND_PLAY_MS = 10000;
-export const MIN_ROUND_PLAY_FRACTION = 0.45;
+/**
+ * Last call (speed choice, final stretch only): once this share of players
+ * has answered, the clock jumps once to give the rest less time.
+ */
+export const LAST_CALL_AT_SHARE = 0.5;
+/** Last call leaves at least this long on the clock (ms). */
+export const LAST_CALL_MIN_LEFT_MS = 6000;
+/** Last call never ends a round before this share of its full length. */
+export const LAST_CALL_MIN_ROUND_SHARE = 2 / 3;
 export const ALL_ANSWERED_REVEAL_DELAY_MS = 600;
 export const BETWEEN_ROUNDS_DELAY_MS = 4500;
 /** Host start button countdown before the game begins (seconds) */

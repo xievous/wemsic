@@ -2,15 +2,13 @@ import {
   ALL_ANSWERED_REVEAL_DELAY_MS,
   BETWEEN_ROUNDS_DELAY_MS,
   MCQ_OPTION_COUNT,
-  MIN_ROUND_PLAY_FRACTION,
-  MIN_ROUND_PLAY_MS,
-  MIN_ROUND_REMAINING_MS,
-  TIMER_SHRINK_PER_SUBMISSION_RATIO,
   TYPING_BOTH_POINTS,
   applyCatchUp,
   applyTypingTimeBonus,
   comebackPlayerIds,
   finalStretchStart,
+  lastCallEndsAt,
+  lastCallThreshold,
   roundPointsMultiplier,
   evaluateTypingSubmission,
   matchPlayerName,
@@ -72,6 +70,8 @@ interface ActiveRound {
   pointsMultiplier: number;
   /** Catch-up rules: players whose right answers are boosted this round. */
   comeback: Set<string>;
+  /** Final stretch: last call has already cut the clock this round. */
+  lastCall: boolean;
 }
 
 /** Trivia questions answered once (typing every year or name until one fits would be too easy). */
@@ -336,21 +336,6 @@ export class GameEngine {
     });
   }
 
-  private minPlayMs(): number {
-    return Math.max(
-      MIN_ROUND_PLAY_MS,
-      Math.floor(this.roundDurationMs * MIN_ROUND_PLAY_FRACTION),
-    );
-  }
-
-  private earliestEndAt(round: ActiveRound): number {
-    return round.roundStartedAt + this.minPlayMs();
-  }
-
-  private capRoundEnd(round: ActiveRound, proposedEnd: number): number {
-    return Math.max(proposedEnd, this.earliestEndAt(round));
-  }
-
   private getTypingProgress(playerId: string): TypingPlayerProgress {
     const round = this.activeRound!;
     let prog = round.typingProgress.get(playerId);
@@ -362,7 +347,7 @@ export class GameEngine {
   }
 
   private onMcqSubmission(): void {
-    this.accelerateMcqTimer();
+    this.maybeLastCall();
     this.emitProgress();
     this.tryEarlyEnd();
   }
@@ -372,24 +357,23 @@ export class GameEngine {
     this.tryEarlyEnd();
   }
 
-  private accelerateMcqTimer(): void {
+  /**
+   * Last call, speed choice in the final stretch only: once half the players
+   * have answered, the clock jumps once so the rest hurry. Points always count
+   * from the full round, so this only changes the pace, never the score.
+   */
+  private maybeLastCall(): void {
     const round = this.activeRound;
-    if (!round) return;
+    if (!round || round.lastCall || round.pointsMultiplier <= 1) return;
+    const threshold = lastCallThreshold(this.playerIds.length);
+    if (threshold === null || round.mcqDoneIds.size < threshold) return;
 
-    const n = this.playerIds.length;
-    const k = round.mcqDoneIds.size;
-    if (n === 0 || k === 0) return;
-
-    const now = Date.now();
-    if (round.roundEndsAt - now <= MIN_ROUND_REMAINING_MS) return;
-
-    // Cut from the round's full time by the share of players who have
-    // answered, so half of 20 cuts the same as half of 4. Never lengthens.
-    const fullLeft = round.roundStartedAt + this.roundDurationMs - now;
-    const shrink = 1 - (k / n) * TIMER_SHRINK_PER_SUBMISSION_RATIO;
-    const proposed = now + Math.max(MIN_ROUND_REMAINING_MS, fullLeft * shrink);
-    round.roundEndsAt = Math.min(round.roundEndsAt, this.capRoundEnd(round, proposed));
-    this.scheduleReveal();
+    round.lastCall = true;
+    const endsAt = lastCallEndsAt(Date.now(), round.roundStartedAt, this.roundDurationMs, round.roundEndsAt);
+    if (endsAt < round.roundEndsAt) {
+      round.roundEndsAt = endsAt;
+      this.scheduleReveal();
+    }
   }
 
   private countBothCorrect(): number {
@@ -523,6 +507,7 @@ export class GameEngine {
       roundEndsAt: round.roundEndsAt,
       roundDurationMs: this.roundDurationMs,
       players: this.buildPlayerStatuses(),
+      ...(round.lastCall ? { lastCall: true } : {}),
     };
     this.onRoundProgress(payload);
   }
@@ -602,6 +587,7 @@ export class GameEngine {
       // Standings going into the round decide the boost, so it can't change mid-round.
       pointsMultiplier: roundPointsMultiplier(this.roundIndex, this.totalRounds, this.catchUp),
       comeback: new Set(comebackPlayerIds(this.scores, this.roundIndex, this.totalRounds, this.catchUp)),
+      lastCall: false,
     };
 
     const payload: RoundStartPayload = {
@@ -647,6 +633,8 @@ export class GameEngine {
     this.activeRound = null;
 
     const roundScores: Record<string, number> = {};
+    // Points count from the round's full length, never from a clock last call cut.
+    const fullEndsAt = round.roundStartedAt + this.roundDurationMs;
 
     for (const playerId of this.playerIds) {
       let points = 0;
@@ -656,20 +644,20 @@ export class GameEngine {
         if (entry) {
           const optionId = (entry.answer as { optionId?: string })?.optionId;
           const correct = optionId === round.correctOptionId;
-          const timeRemaining = Math.max(0, round.roundEndsAt - entry.submittedAt);
+          const timeRemaining = Math.max(0, fullEndsAt - entry.submittedAt);
           points = scoreSpeedChoice(correct, timeRemaining, this.roundDurationMs, this.catchUp);
         }
       } else if (round.trivia) {
         const answer = round.triviaAnswers.get(playerId);
         if (answer && answer.credit > 0) {
-          const timeRemaining = Math.max(0, round.roundEndsAt - answer.at);
+          const timeRemaining = Math.max(0, fullEndsAt - answer.at);
           points = Math.floor(
             answer.credit * applyTypingTimeBonus(TYPING_BOTH_POINTS, timeRemaining, this.roundDurationMs),
           );
         }
       } else {
         const prog = round.typingProgress.get(playerId) ?? emptyTypingProgress();
-        points = scoreTypingProgress(prog, round.roundEndsAt, this.roundDurationMs);
+        points = scoreTypingProgress(prog, fullEndsAt, this.roundDurationMs);
       }
 
       points = applyCatchUp(points, round.pointsMultiplier, round.comeback.has(playerId));

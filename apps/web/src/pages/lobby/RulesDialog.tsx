@@ -123,8 +123,8 @@ function RulesDialog({
             </Box>
             <Prose>
               {rounds} rounds of {settings.roundDurationSeconds} seconds.{' '}
-              {typing ? 'Send as many guesses as you like. ' : 'You get one pick. '}
-              Once players start answering, the clock speeds up, so don't wait too long.
+              {typing ? 'Send as many guesses as you like.' : 'You get one pick.'} Once everyone has answered, the
+              round ends right away.
             </Prose>
           </Section>
 
@@ -189,6 +189,7 @@ function RulesDialog({
                   ? `The last round scores ×${FINAL_STRETCH_MULTIPLIER}.`
                   : `The last ${stretchRounds} rounds, ${stretchStart + 1} to ${rounds}, score ×${FINAL_STRETCH_MULTIPLIER}.`}{' '}
                 It's announced just before it starts.
+                {!typing && ' Once half of you have answered, the rest get a last call.'}
               </Boost>
               <Boost
                 mark={

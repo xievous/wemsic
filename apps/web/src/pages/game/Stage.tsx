@@ -2,11 +2,22 @@ import { Box, Stack, Typography } from '@mui/material';
 import { useAudio } from '../../audio/AudioProvider';
 import { BouncingBars } from '../../components/BouncingBars';
 import { Eko } from '../../components/eko/Eko';
-import { danceMove, roundFace } from '../../components/eko/ekoMood';
+import { roundFace, roundMove } from '../../components/eko/ekoMood';
 import { RoundProgressBar } from '../../components/RoundProgressBar';
 import { popIn } from '../../styles/animations';
-import { ComebackTag, DoublePointsTag } from '../../components/CatchUpTags';
+import { ComebackTag, DoublePointsTag, LastCallTag } from '../../components/CatchUpTags';
 import { EnableSoundButton, VolumeControl } from './SoundControls';
+
+/**
+ * The stage per final-stretch heat (0 to 3): the usual navy, then an amber
+ * ring and glow, plum to red, and full red alert on the last round.
+ */
+const HEAT_STAGE = [
+  { background: 'linear-gradient(135deg, #0E1A3C 0%, #1A2A6B 55%, #2A3F9E 100%)', ring: null },
+  { background: 'linear-gradient(135deg, #0E1A3C 0%, #1A2A6B 55%, #2A3F9E 100%)', ring: '0 0 0 3px #FFB020, inset 0 -80px 80px -40px rgba(255,120,73,0.45)' },
+  { background: 'linear-gradient(140deg, #2A0F3A 0%, #6B1640 55%, #B8323A 100%)', ring: '0 0 0 3px #FF7849' },
+  { background: 'linear-gradient(140deg, #3B0B16 0%, #8E1430 58%, #D8283F 100%)', ring: '0 0 0 3px #FF3B4E, 0 20px 60px -20px rgba(216,40,63,0.8)' },
+] as const;
 
 /**
  * The dark "now playing" card with the countdown, equalizer and sound
@@ -23,6 +34,8 @@ export function Stage({
   presenter = false,
   doublePoints = false,
   boosted = false,
+  lastCall = false,
+  heat = 0,
 }: {
   roomCode: string;
   roundIndex: number;
@@ -37,10 +50,15 @@ export function Stage({
   doublePoints?: boolean;
   /** This player has the comeback boost this round. */
   boosted?: boolean;
+  /** Final stretch: last call has cut the clock. */
+  lastCall?: boolean;
+  /** Final-stretch heat, 0 to 3 (see stretchHeat). */
+  heat?: 0 | 1 | 2 | 3;
 }) {
   const { enabled: audioEnabled, enableAudio, volume, setVolume, effectsOn, setEffectsOn } = useAudio();
   const seconds = (timeLeft / 1000).toFixed(1);
-  const low = timeLeft <= 5000;
+  const low = lastCall || timeLeft <= 5000;
+  const stage = HEAT_STAGE[heat];
   // Eko's width, and the gap kept clear for it (the svg is 1.16 times taller than wide).
   const eko = presenter ? { xs: 110, sm: 200 } : { xs: 84, sm: 140 };
   return (
@@ -51,8 +69,8 @@ export function Stage({
         borderRadius: presenter ? '32px' : '28px',
         p: presenter ? { xs: 3, sm: 4.5 } : { xs: 2.5, sm: 3.5 },
         color: '#fff',
-        background: 'linear-gradient(135deg, #0E1A3C 0%, #1A2A6B 55%, #2A3F9E 100%)',
-        boxShadow: '0 30px 60px -30px rgba(14,26,60,0.75)',
+        background: stage.background,
+        boxShadow: [stage.ring, '0 30px 60px -30px rgba(14,26,60,0.75)'].filter(Boolean).join(', '),
       }}
     >
       {/*
@@ -72,9 +90,10 @@ export function Stage({
                   fontSize: presenter ? { xs: '1.1rem', sm: '1.5rem' } : { xs: '0.95rem', sm: '1.15rem' },
                 }}
               >
-                Round {roundIndex + 1} of {totalRounds}
+                {heat === 3 ? 'Last round' : `Round ${roundIndex + 1} of ${totalRounds}`}
               </Typography>
               {doublePoints && <DoublePointsTag size={presenter ? 'large' : 'default'} />}
+              {lastCall && <LastCallTag size={presenter ? 'large' : 'default'} />}
               {boosted && <ComebackTag />}
             </Stack>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5, ml: -0.5 }}>
@@ -108,7 +127,7 @@ export function Stage({
                 fontSize: presenter
                   ? { xs: '4rem', sm: '6.5rem' }
                   : { xs: '3.2rem', sm: '4.6rem' },
-                color: low ? '#FFB020' : '#fff',
+                color: heat === 3 ? '#FFD27A' : low ? '#FFB020' : '#fff',
                 transition: 'color 200ms ease',
               }}
             >
@@ -154,14 +173,14 @@ export function Stage({
 
         <Box sx={{ position: 'absolute', right: 0, bottom: 0, width: eko }}>
           <Eko
-            face={roundFace({ timeLeft, typing, soundOn: audioEnabled })}
-            move={danceMove(roomCode, roundIndex, 'round')}
+            face={roundFace({ timeLeft, typing, soundOn: audioEnabled, heat })}
+            move={roundMove(roomCode, roundIndex, heat)}
             onDark
           />
         </Box>
       </Box>
 
-      <RoundProgressBar progress={progress} low={low} size={presenter ? 'large' : 'default'} />
+      <RoundProgressBar progress={progress} low={low} heat={heat} size={presenter ? 'large' : 'default'} />
     </Box>
   );
 }

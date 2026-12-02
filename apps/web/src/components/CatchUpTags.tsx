@@ -17,6 +17,11 @@ export function DoublePointsTag({ size = 'default' }: { size?: Size }) {
   );
 }
 
+/** Final stretch, speed choice: half the room has answered, so the clock was cut. */
+export function LastCallTag({ size = 'default' }: { size?: Size }) {
+  return <Tag size={size} label="Last call" />;
+}
+
 /** This player's right answers get the comeback boost this round. */
 export function ComebackTag({ size = 'default', short = false }: { size?: Size; short?: boolean }) {
   return (
@@ -83,7 +88,16 @@ function Tag({ label, size, icon = false }: { label: string; size: Size; icon?: 
 }
 
 /** Between rounds, the round before the final stretch: everyone should know it's coming. */
-export function FinalStretchBanner({ rounds, presenter = false }: { rounds: number; presenter?: boolean }) {
+export function FinalStretchBanner({
+  rounds,
+  presenter = false,
+  lastCall = false,
+}: {
+  rounds: number;
+  presenter?: boolean;
+  /** Speed choice: warn that the clock speeds up once half the room has answered. */
+  lastCall?: boolean;
+}) {
   return (
     <Box
       role="status"
@@ -111,6 +125,7 @@ export function FinalStretchBanner({ rounds, presenter = false }: { rounds: numb
         sx={{ fontWeight: 600, mt: 0.5, fontSize: presenter ? { xs: '1.2rem', sm: '1.6rem' } : { xs: '1.05rem', sm: '1.25rem' } }}
       >
         {rounds === 1 ? 'The last round is worth double points.' : `The last ${rounds} rounds are worth double points.`}
+        {lastCall && ' Once half of you have answered, the clock speeds up.'}
       </Typography>
     </Box>
   );
