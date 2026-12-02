@@ -1,6 +1,7 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { TRIVIA_QUESTIONS } from '@wemsic/shared';
-import { ComebackTag, DoublePointsTag, FinalStretchBanner, LastCallTag, bonusNote } from '../../components/CatchUpTags';
+import { ComebackTag, DoublePointsTag, FinalStretchBanner, LastCallTag } from '../../components/CatchUpTags';
+import { pointsPress, tagPop, useBoostedPoints } from '../../components/boostedPoints';
 import { popIn } from '../../styles/animations';
 import { AnswerStatus, McqOptions, TypingInput } from './AnswerControls';
 import type { GameViewProps } from './types';
@@ -34,7 +35,8 @@ export function PadView({
       <PadRoundScore
         score={score}
         pickNote={missedPickNote(gameMode, answers.selectedOption, score)}
-        bonus={score > 0 ? bonusNote(reveal.pointsMultiplier, reveal.comebackPlayerIds.includes(playerId)) : null}
+        multiplier={reveal.pointsMultiplier}
+        boosted={reveal.comebackPlayerIds.includes(playerId)}
         finalStretchRounds={reveal.finalStretchNext?.rounds ?? null}
         finalStretchFirstRound={reveal.roundIndex + 2}
         speedChoice={gameMode === 'speed_choice'}
@@ -131,20 +133,24 @@ export function PadView({
 function PadRoundScore({
   score,
   pickNote,
-  bonus,
+  multiplier,
+  boosted,
   finalStretchRounds,
   finalStretchFirstRound,
   speedChoice,
 }: {
   score: number;
   pickNote: string | null;
-  /** Why the points were bigger: the final stretch, the comeback boost. */
-  bonus: string | null;
+  /** Final stretch: the points multiplier this round. */
+  multiplier: number;
+  /** This player had the comeback boost this round. */
+  boosted: boolean;
   finalStretchRounds: number | null;
   finalStretchFirstRound: number;
   speedChoice: boolean;
 }) {
   const scored = score > 0;
+  const points = useBoostedPoints(score, multiplier, boosted);
   return (
     <Stack spacing={2.5} alignItems="center" sx={{ py: { xs: 4, sm: 8 } }}>
       <Box
@@ -165,15 +171,41 @@ function PadRoundScore({
         <Typography variant="overline" sx={{ opacity: 0.8 }}>
           {scored ? 'Nice one' : 'This round'}
         </Typography>
-        <Typography variant="h3" sx={{ color: '#fff', my: 1 }}>
-          {scored ? `+${score}` : 'No points'}
+        <Typography
+          key={points.step}
+          variant="h3"
+          sx={{
+            color: '#fff',
+            my: 1,
+            fontVariantNumeric: 'tabular-nums',
+            ...(points.pressed && {
+              animation: `${pointsPress} 0.5s cubic-bezier(0.3,0.7,0.4,1) both`,
+              '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+            }),
+          }}
+        >
+          {scored ? `+${points.value}` : 'No points'}
         </Typography>
         <Typography sx={{ opacity: 0.9 }}>
           {scored ? 'points' : (pickNote ?? 'Better luck next track')}
+          {scored &&
+            points.tags.map((tag, i) => (
+              <Box
+                key={tag}
+                component="span"
+                sx={{
+                  display: 'inline-block',
+                  ml: 1,
+                  fontWeight: 700,
+                  ...(i === points.tags.length - 1 && points.pressed && {
+                    animation: `${tagPop} 0.35s cubic-bezier(0.2,1.5,0.4,1) 0.3s both`,
+                  }),
+                }}
+              >
+                {tag}
+              </Box>
+            ))}
         </Typography>
-        {bonus && (
-          <Typography sx={{ mt: 1, color: '#FFE3A3', fontWeight: 700 }}>{bonus}</Typography>
-        )}
       </Box>
       {finalStretchRounds !== null && (
         <Box sx={{ width: '100%', maxWidth: 420 }}>

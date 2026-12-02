@@ -1,7 +1,8 @@
 import { Box, Stack, Typography } from '@mui/material';
 import VolumeUpRoundedIcon from '@mui/icons-material/VolumeUpRounded';
 import { COMPACT_ROSTER_AFTER, TRIVIA_QUESTIONS, type RoundRevealPayload } from '@wemsic/shared';
-import { FinalStretchBanner, bonusNote } from '../../components/CatchUpTags';
+import { FinalStretchBanner } from '../../components/CatchUpTags';
+import { pointsPress, tagPop, useBoostedPoints } from '../../components/boostedPoints';
 import { Eko } from '../../components/eko/Eko';
 import { revealMood } from '../../components/eko/ekoMood';
 import { PlayerAvatar } from '../../components/PlayerAvatar';
@@ -39,9 +40,7 @@ export function RoundReveal({
 }) {
   const myScore = reveal.roundScores[playerId] ?? 0;
   const scored = myScore > 0;
-  const bonus = scored
-    ? bonusNote(reveal.pointsMultiplier, reveal.comebackPlayerIds.includes(playerId))
-    : null;
+  const points = useBoostedPoints(myScore, reveal.pointsMultiplier, reveal.comebackPlayerIds.includes(playerId));
   const heat = useHeat();
   const theme = HEAT_THEME[heat];
   const mood = revealMood(roomCode, reveal.roundIndex, myScore, presenter);
@@ -185,29 +184,66 @@ export function RoundReveal({
         >
           {!presenter && (
             <Box sx={{ minWidth: 0 }}>
-              <Box
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  px: 2.5,
-                  py: 1.25,
-                  borderRadius: 999,
-                  bgcolor: scored ? 'rgba(22,199,154,0.25)' : 'rgba(255,255,255,0.1)',
-                  animation: `${popIn} 0.5s cubic-bezier(0.16,1,0.3,1) 0.15s both`,
-                }}
-              >
-                <Typography
-                  variant="h6"
-                  sx={{ color: scored ? '#7CF0CE' : '#fff', fontSize: { xs: '1.2rem', sm: '1.8rem' } }}
+              {scored ? (
+                // Each bonus clicks the pill down (the key replays the press) and counts it up.
+                <Box
+                  key={points.step}
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'baseline',
+                    gap: 1,
+                    px: 2.5,
+                    py: 1.25,
+                    borderRadius: 999,
+                    bgcolor: '#16C79A',
+                    color: '#053D2E',
+                    boxShadow: '0 6px 0 #0E9E79',
+                    fontFamily: '"Fredoka", sans-serif',
+                    fontWeight: 600,
+                    fontVariantNumeric: 'tabular-nums',
+                    animation: points.pressed
+                      ? `${pointsPress} 0.5s cubic-bezier(0.3,0.7,0.4,1) both`
+                      : `${popIn} 0.5s cubic-bezier(0.16,1,0.3,1) 0.15s both`,
+                    '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+                  }}
                 >
-                  {scored ? `+${myScore} points` : 'No points this round'}
-                </Typography>
-              </Box>
-              {bonus && (
-                <Typography sx={{ mt: 1, ml: 0.5, color: '#FFD27A', fontWeight: 700, fontSize: { xs: '1.05rem', sm: '1.2rem' } }}>
-                  {bonus}
-                </Typography>
+                  <Box component="span" sx={{ fontSize: { xs: '1.4rem', sm: '2.1rem' }, lineHeight: 1.1 }}>
+                    +{points.value}
+                  </Box>
+                  <Box component="span" sx={{ fontSize: { xs: '1.05rem', sm: '1.4rem' } }}>
+                    points
+                  </Box>
+                  {points.tags.map((tag, i) => (
+                    <Box
+                      key={tag}
+                      component="span"
+                      sx={{
+                        fontSize: { xs: '1rem', sm: '1.25rem' },
+                        ...(i === points.tags.length - 1 && points.pressed && {
+                          animation: `${tagPop} 0.35s cubic-bezier(0.2,1.5,0.4,1) 0.3s both`,
+                        }),
+                      }}
+                    >
+                      {tag}
+                    </Box>
+                  ))}
+                </Box>
+              ) : (
+                <Box
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    px: 2.5,
+                    py: 1.25,
+                    borderRadius: 999,
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                    animation: `${popIn} 0.5s cubic-bezier(0.16,1,0.3,1) 0.15s both`,
+                  }}
+                >
+                  <Typography variant="h6" sx={{ color: '#fff', fontSize: { xs: '1.2rem', sm: '1.8rem' } }}>
+                    No points this round
+                  </Typography>
+                </Box>
               )}
               {pickNote && (
                 <Typography sx={{ mt: 1, ml: 0.5, opacity: 0.85, fontWeight: 600, fontSize: '1.2rem' }}>
