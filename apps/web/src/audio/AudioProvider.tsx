@@ -43,6 +43,8 @@ function loadEffectsOn(): boolean {
 export interface PlayPreviewOptions {
   /** Loop the 30s preview clip until stop() or the next preview. */
   loop?: boolean;
+  /** Playback speed; above 1 also raises the pitch, like a final lap. */
+  rate?: number;
 }
 
 interface AudioContextValue {
@@ -83,6 +85,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const pendingPreviewRef = useRef<string | null>(null);
   const pendingLoopRef = useRef(false);
+  const pendingRateRef = useRef(1);
   const unlockedRef = useRef(false);
   const effectCtxRef = useRef<AudioContext | null>(null);
   const engineRef = useRef<SfxEngine | null>(null);
@@ -126,16 +129,21 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const playPreviewInternal = useCallback(async (url: string, loop: boolean) => {
+  const playPreviewInternal = useCallback(async (url: string, loop: boolean, rate = 1) => {
     const el = audioRef.current;
     if (!el) return;
 
     el.loop = loop;
     el.muted = false;
     el.volume = volumeRef.current;
+    // A new source resets playbackRate to the default, so set both.
+    el.preservesPitch = false;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
 
     const startPlayback = () => {
       el.currentTime = 0;
+      el.playbackRate = rate;
       void el.play().catch(() => {});
     };
 
@@ -172,7 +180,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const playPendingPreview = useCallback(() => {
     const pending = pendingPreviewRef.current;
     if (!pending || !unlockedRef.current) return;
-    void playPreviewInternal(pending, pendingLoopRef.current);
+    void playPreviewInternal(pending, pendingLoopRef.current, pendingRateRef.current);
   }, [playPreviewInternal]);
 
   /** The effects engine, created on first use (after a tap has unlocked audio). */
@@ -229,8 +237,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       if (!url) return;
       pendingPreviewRef.current = url;
       pendingLoopRef.current = options?.loop ?? false;
+      pendingRateRef.current = options?.rate ?? 1;
       if (!enabledRef.current && !unlockedRef.current) return;
-      void playPreviewInternal(url, pendingLoopRef.current);
+      void playPreviewInternal(url, pendingLoopRef.current, pendingRateRef.current);
     },
     [playPreviewInternal],
   );

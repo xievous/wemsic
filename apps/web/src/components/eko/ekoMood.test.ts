@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { danceMove, GAME_MOVES, revealMood, roundFace } from './ekoMood';
+import { danceMove, GAME_MOVES, revealMood, roundFace, roundMove } from './ekoMood';
 
 describe('danceMove', () => {
   it('is the same for everyone in a room, whatever the code casing', () => {
@@ -69,5 +69,24 @@ describe('revealMood', () => {
 
   it('always celebrates on the host screen', () => {
     expect(revealMood('ABCDEF', 2, 0, true).face).toBe('starry');
+  });
+});
+
+describe('Eko in the final stretch', () => {
+  const playing = { timeLeft: 10_000, typing: false, soundOn: true };
+
+  it('gets fire eyes and hype jumps on the last round', () => {
+    expect(roundFace({ ...playing, heat: 3 })).toBe('fire');
+    expect(roundMove('ABCDEF', 9, 3)).toBe('hype');
+  });
+
+  it('goes wide-eyed and jumps the round before', () => {
+    expect(roundFace({ ...playing, heat: 2 })).toBe('whoa');
+    expect(roundMove('ABCDEF', 8, 2)).toBe('jump');
+  });
+
+  it('keeps its usual dance on the first stretch round, and sleeps without sound', () => {
+    expect(roundMove('ABCDEF', 7, 1)).toBe(danceMove('ABCDEF', 7, 'round'));
+    expect(roundFace({ ...playing, soundOn: false, heat: 3 })).toBe('sleepy');
   });
 });

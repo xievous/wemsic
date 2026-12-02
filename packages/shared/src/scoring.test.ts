@@ -13,6 +13,8 @@ import {
   applyTypingTimeBonus,
   comebackPlayerIds,
   finalStretchStart,
+  lastCallEndsAt,
+  lastCallThreshold,
   roundPointsMultiplier,
   evaluateTypingSubmission,
   scoreSpeedChoice,
@@ -179,5 +181,44 @@ describe('evaluateTypingSubmission', () => {
       matchedArtist: false,
       matchedTitle: false,
     });
+  });
+});
+
+describe('lastCallEndsAt', () => {
+  // A 15s round that started at 0 and still ends at 15s.
+  const at = (now: number, duration = 15_000, endsAt = duration) => lastCallEndsAt(now, 0, duration, endsAt);
+
+  it('halves the time left', () => {
+    expect(at(1_000, 30_000)).toBe(20_000); // 29s left would give 15.5s, but 2/3 of 30s is 20s
+    expect(at(14_000, 30_000)).toBe(22_000);
+  });
+
+  it('never ends a round before 2/3 of its length', () => {
+    expect(at(1_000)).toBe(10_000);
+    expect(at(3_000)).toBe(10_000);
+  });
+
+  it('leaves at least 6 seconds', () => {
+    expect(at(5_000)).toBe(11_000);
+    expect(at(8_000)).toBe(14_000);
+  });
+
+  it('never adds time', () => {
+    expect(at(10_000)).toBe(15_000);
+    expect(at(1_000, 15_000, 9_000)).toBe(9_000);
+  });
+});
+
+describe('lastCallThreshold', () => {
+  it('is half the room, rounded up', () => {
+    expect(lastCallThreshold(2)).toBe(1);
+    expect(lastCallThreshold(3)).toBe(2);
+    expect(lastCallThreshold(4)).toBe(2);
+    expect(lastCallThreshold(20)).toBe(10);
+  });
+
+  it('never fires for a solo game', () => {
+    expect(lastCallThreshold(1)).toBeNull();
+    expect(lastCallThreshold(0)).toBeNull();
   });
 });

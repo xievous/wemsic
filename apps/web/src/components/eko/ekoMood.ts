@@ -18,15 +18,26 @@ export function roundFace({
   timeLeft,
   typing,
   soundOn,
+  heat = 0,
 }: {
   timeLeft: number;
   typing: boolean;
   soundOn: boolean;
+  /** Final-stretch heat, 0 to 3 (see stretchHeat). */
+  heat?: number;
 }): EkoFace {
   if (!soundOn) return 'sleepy';
   if (timeLeft <= 0) return 'neutral';
-  if (timeLeft <= 5000) return 'whoa';
+  if (heat >= 3) return 'fire';
+  if (timeLeft <= 5000 || heat === 2) return 'whoa';
   return typing ? 'focused' : 'happy';
+}
+
+/** Eko's move while a song plays: the seeded dance, then jumps as the final stretch heats up. */
+export function roundMove(roomCode: string, roundIndex: number, heat = 0): EkoMove {
+  if (heat >= 3) return 'hype';
+  if (heat === 2) return 'jump';
+  return danceMove(roomCode, roundIndex, 'round');
 }
 
 /**

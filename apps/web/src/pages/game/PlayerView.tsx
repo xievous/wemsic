@@ -19,6 +19,8 @@ export function PlayerView({
   reveal,
   playerStatuses,
   timeLeft,
+  lastCall,
+  heat,
   progress,
   revealProgress,
   timerExpired,
@@ -36,6 +38,7 @@ export function PlayerView({
         reveal={reveal}
         playerId={playerId}
         revealProgress={revealProgress}
+        speedChoice={gameMode === 'speed_choice'}
         pickNote={missedPickNote(
           gameMode,
           answers.selectedOption,
@@ -60,6 +63,8 @@ export function PlayerView({
             typing={isTyping}
             question={round.trivia && TRIVIA_QUESTIONS[round.trivia]}
             doublePoints={round.pointsMultiplier > 1}
+            lastCall={lastCall}
+            heat={heat}
             boosted={!!playerStatuses.find((p) => p.playerId === playerId)?.comeback}
           />
 

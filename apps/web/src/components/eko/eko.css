@@ -35,6 +35,8 @@
 .eko[data-face='sleepy'] .eko-antenna { fill: #6c5ce7; }
 .eko[data-face='focused'] .eko-antenna { fill: #00bfd8; }
 .eko[data-face='whoa'] .eko-antenna { animation-duration: 0.25s; }
+.eko[data-face='fire'] .eko-antenna { fill: #ff3b4e; animation-duration: 0.25s; }
+.eko-flicker { animation: eko-flicker 0.18s ease-in-out infinite alternate; }
 
 .eko-blink { animation: eko-blink 4.2s infinite; }
 .eko-eq { animation: eko-eq 0.55s ease-in-out infinite alternate; }
@@ -84,6 +86,12 @@
 .eko[data-move='scratch'] .eko-arm-r { animation: eko-scratch-r 0.25s ease-in-out infinite alternate; }
 .eko[data-move='scratch'] .eko-arm-l { animation: eko-rest-l 1s ease-in-out infinite alternate; }
 .eko[data-move='scratch'] .eko-rig { animation: eko-squash 0.5s ease-in-out infinite; }
+
+.eko[data-move='hype'] .eko-eq { animation-duration: 0.3s; }
+.eko[data-move='hype'] .eko-rig { animation: eko-hype 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) infinite; }
+.eko[data-move='hype'] .eko-arm-l { animation: eko-hype-arm-l 0.62s ease-in-out infinite; }
+.eko[data-move='hype'] .eko-arm-r { animation: eko-hype-arm-r 0.62s ease-in-out infinite; }
+.eko[data-move='hype'] .eko-shadow { animation: eko-hype-shadow 0.62s ease-in-out infinite; }
 
 .eko[data-move='slump'] .eko-rig { animation: eko-slump 2s ease-in-out infinite alternate; }
 .eko[data-move='slump'] .eko-head { animation: eko-droop 2s ease-in-out infinite alternate; }
@@ -167,4 +175,13 @@
 @keyframes eko-slump { from { transform: translateY(2px) scale(1.02, 0.97); } to { transform: translateY(4px) scale(1.03, 0.95); } }
 @keyframes eko-droop { from { transform: translateY(4px) rotate(-4deg); } to { transform: translateY(6px) rotate(-8deg); } }
 @keyframes eko-hang-l { from { transform: rotate(-4deg); } to { transform: rotate(-8deg); } }
+@keyframes eko-flicker { from { transform: scale(1, 1); } to { transform: scale(0.88, 1.12); } }
+@keyframes eko-hype {
+  0%, 100% { transform: translateY(0) scale(1.06, 0.9); }
+  35% { transform: translateY(-46px) scale(0.94, 1.08) rotate(-4deg); }
+  65% { transform: translateY(-30px) scale(0.97, 1.04) rotate(4deg); }
+}
+@keyframes eko-hype-arm-l { 0%, 100% { transform: rotate(20deg); } 40% { transform: rotate(165deg); } }
+@keyframes eko-hype-arm-r { 0%, 100% { transform: rotate(-20deg); } 40% { transform: rotate(-165deg); } }
+@keyframes eko-hype-shadow { 0%, 100% { transform: scale(1); opacity: 1; } 35% { transform: scale(0.55); opacity: 0.45; } }
 @keyframes eko-hang-r { from { transform: rotate(4deg); } to { transform: rotate(8deg); } }
