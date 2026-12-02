@@ -191,12 +191,3 @@ export function FinalStretchBanner({
     </Box>
   );
 }
-
-/** Why this round's points were bigger, under the "+points" pill. */
-export function bonusNote(multiplier: number, boosted: boolean): string | null {
-  const parts = [
-    multiplier > 1 ? `×${multiplier} final stretch` : null,
-    boosted ? `+${BOOST_PERCENT}% comeback boost` : null,
-  ].filter(Boolean);
-  return parts.length ? `Includes ${parts.join(' and ')}` : null;
-}
