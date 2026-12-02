@@ -11,6 +11,7 @@ import { PresenterView } from './game/PresenterView';
 import { FloatingEnableSound } from './game/SoundControls';
 import type { GameViewProps } from './game/types';
 import { useRoundFx } from './game/useRoundFx';
+import { HEAT_PLAYBACK_RATE, stretchHeat } from './game/stretchHeat';
 
 export function Game() {
   const { code } = useParams<{ code: string }>();
@@ -40,6 +41,7 @@ export function Game() {
   const playerStatuses = roundProgress?.players ?? round?.players ?? [];
   const previewUrl = round?.previewUrl;
   const roundIndex = round?.roundIndex;
+  const heat = round ? stretchHeat(round.roundIndex, round.totalRounds, round.pointsMultiplier) : 0;
 
   const timerExpired = timeLeft <= 0 && roundEndsAt > 0;
   const showOthersGuesses = lobby?.settings.showOthersGuesses ?? false;
@@ -104,8 +106,8 @@ export function Game() {
     const key = `${roundIndex}:${previewUrl}`;
     if (lastAudioKeyRef.current === key) return;
     lastAudioKeyRef.current = key;
-    playPreview(previewUrl, { loop: true });
-  }, [previewUrl, roundIndex, playPreview, isPad]);
+    playPreview(previewUrl, { loop: true, rate: HEAT_PLAYBACK_RATE[heat] });
+  }, [previewUrl, roundIndex, playPreview, isPad, heat]);
 
   // Keep the preview playing through reveal until the next round starts.
   // playPreview swaps tracks on round:start; only stop when fully idle.
@@ -142,6 +144,7 @@ export function Game() {
       revealEndsAt > 0 ? Math.min(100, (revealTimeLeft / revealDurationMs) * 100) : 0,
     timerExpired,
     lastCall: !!roundProgress?.lastCall,
+    heat,
     showOthersGuesses,
     myBothCorrect: showOthersGuesses
       ? lastTypingResult?.bothCorrect

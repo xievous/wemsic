@@ -23,6 +23,8 @@ export interface GameViewProps {
   timerExpired: boolean;
   /** Final stretch: last call has cut the clock this round. */
   lastCall: boolean;
+  /** Final-stretch heat, 0 to 3: how fired up the stage looks. */
+  heat: 0 | 1 | 2 | 3;
   showOthersGuesses: boolean;
   myBothCorrect: boolean | undefined;
   /** Trivia typing: my answer is final for this round. */

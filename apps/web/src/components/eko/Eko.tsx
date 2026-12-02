@@ -9,7 +9,8 @@ export type EkoFace =
   | 'whoa'
   | 'starry'
   | 'oops'
-  | 'love';
+  | 'love'
+  | 'fire';
 
 /** Eko's dance moves; each one animates a different mix of parts. */
 export type EkoMove =
@@ -21,7 +22,8 @@ export type EkoMove =
   | 'robot'
   | 'roof'
   | 'scratch'
-  | 'slump';
+  | 'slump'
+  | 'hype';
 
 export const EKO_INK = '#14213F';
 export const EKO_CYAN = '#00BFD8';
@@ -102,6 +104,14 @@ export function Eko({
             strokeWidth="3.5"
             strokeLinecap="round"
           />
+          {face === 'fire' && (
+            <path
+              className="eko-flicker"
+              style={{ transformOrigin: '100px 46px' }}
+              d="M100 26 C106 33 108 39 105 44 C103 47 97 47 95 44 C92 39 95 33 100 26 Z"
+              fill="#FF6A2B"
+            />
+          )}
           <circle className="eko-antenna" cx="100" cy="42" r="7" />
           <path
             d="M66 104 A34 34 0 0 1 134 104 Z"
@@ -229,6 +239,15 @@ function Face({ face }: { face: EkoFace }) {
           <Heart cx={110} cy={87} />
         </>
       );
+    case 'fire':
+      return (
+        <>
+          <path d="M83 80 L95 84" stroke="#FF5470" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M117 80 L105 84" stroke="#FF5470" strokeWidth="2.6" strokeLinecap="round" />
+          <FlameEye cx={90} />
+          <FlameEye cx={110} />
+        </>
+      );
   }
 }
 
@@ -263,6 +282,22 @@ function Star({ cx, cy, r }: { cx: number; cy: number; r: number }) {
       d={starPath(cx, cy, r)}
       fill="#FFB020"
     />
+  );
+}
+
+/** A flickering flame for an eye, centred on x = cx: the final round's fire eyes. */
+function FlameEye({ cx }: { cx: number }) {
+  return (
+    <g className="eko-flicker" style={{ transformOrigin: `${cx}px 94px` }}>
+      <path
+        d={`M${cx} 81 C${cx + 4} 85 ${cx + 5} 89 ${cx + 3} 92 C${cx + 2} 94 ${cx - 2} 94 ${cx - 3} 92 C${cx - 5} 89 ${cx - 4} 85 ${cx} 81 Z`}
+        fill="#FF6A2B"
+      />
+      <path
+        d={`M${cx} 86 C${cx + 2} 88 ${cx + 2.5} 90 ${cx + 1.6} 91.6 C${cx + 1} 92.4 ${cx - 1} 92.4 ${cx - 1.6} 91.6 C${cx - 2.4} 90 ${cx - 2} 88 ${cx} 86 Z`}
+        fill="#FFD23F"
+      />
+    </g>
   );
 }
 

@@ -19,6 +19,7 @@ export function PresenterView({
   timeLeft,
   progress,
   lastCall,
+  heat,
   revealProgress,
   showOthersGuesses,
 }: GameViewProps) {
@@ -51,6 +52,7 @@ export function PresenterView({
             question={round.trivia && TRIVIA_QUESTIONS[round.trivia]}
             doublePoints={round.pointsMultiplier > 1}
             lastCall={lastCall}
+            heat={heat}
             presenter
           />
 
