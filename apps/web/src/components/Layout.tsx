@@ -3,6 +3,7 @@ import { keyframes } from '@mui/system';
 import { Link as RouterLink } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { BouncingBars } from './BouncingBars';
+import { HEAT_THEME, type Heat } from './heatTheme';
 
 const drift = keyframes`
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
@@ -88,11 +89,15 @@ export function Layout({
   children,
   maxWidth = 'sm',
   hideWordmark = false,
+  heat = 0,
 }: {
   children: ReactNode;
   maxWidth?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   hideWordmark?: boolean;
+  /** Final-stretch heat: the page warms from blue to red. */
+  heat?: Heat;
 }) {
+  const theme = HEAT_THEME[heat];
   return (
     <Box
       sx={{
@@ -101,8 +106,7 @@ export function Layout({
         // clip, not hidden: hidden makes this a scroll container, which stops
         // position: sticky children (the lobby Start button) from sticking.
         overflowX: 'clip',
-        background:
-          'linear-gradient(180deg, #F3F8FF 0%, #E9F2FF 100%)',
+        background: theme.page,
       }}
     >
       <Box
@@ -114,9 +118,9 @@ export function Layout({
           pointerEvents: 'none',
         }}
       >
-        <Blob color="#3A6BFF" size={420} top="-8%" left="-6%" delay={0} />
-        <Blob color="#00BFD8" size={360} top="20%" right="-10%" delay={4} />
-        <Blob color="#16C79A" size={340} bottom="-12%" left="10%" delay={8} />
+        <Blob color={theme.blobs[0]} size={420} top="-8%" left="-6%" delay={0} />
+        <Blob color={theme.blobs[1]} size={360} top="20%" right="-10%" delay={4} />
+        <Blob color={theme.blobs[2]} size={340} bottom="-12%" left="10%" delay={8} />
       </Box>
 
       <Container

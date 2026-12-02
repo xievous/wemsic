@@ -8,6 +8,7 @@ import { PlayerAvatar } from '../../components/PlayerAvatar';
 import { RoundProgressBar } from '../../components/RoundProgressBar';
 import { ScoreList } from '../../components/ScoreList';
 import { comebackClimbs } from '../../components/comebackClimbs';
+import { HEAT_THEME, panelShadow, useHeat } from '../../components/heatTheme';
 import { popIn } from '../../styles/animations';
 
 const LABEL_SX = { fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' } as const;
@@ -41,6 +42,8 @@ export function RoundReveal({
   const bonus = scored
     ? bonusNote(reveal.pointsMultiplier, reveal.comebackPlayerIds.includes(playerId))
     : null;
+  const heat = useHeat();
+  const theme = HEAT_THEME[heat];
   const mood = revealMood(roomCode, reveal.roundIndex, myScore, presenter);
   const eko = <Eko face={mood.face} move={mood.move} onDark />;
   const cover = presenter ? { xs: 120, sm: 220 } : { xs: 104, sm: 180 };
@@ -54,8 +57,8 @@ export function RoundReveal({
           borderRadius: '28px',
           p: { xs: 2.5, sm: 3.5 },
           color: '#fff',
-          background: 'linear-gradient(135deg, #0E1A3C 0%, #1A2A6B 60%, #2A3F9E 100%)',
-          boxShadow: '0 30px 60px -30px rgba(14,26,60,0.75)',
+          background: theme.stage,
+          boxShadow: [theme.stageRing, '0 30px 60px -30px rgba(14,26,60,0.75)'].filter(Boolean).join(', '),
         }}
       >
         {reveal.trivia && (
@@ -170,6 +173,7 @@ export function RoundReveal({
         <Box sx={{ mt: 2.5 }}>
           <RoundProgressBar
             progress={revealProgress}
+            heat={heat}
             size={presenter ? 'large' : 'default'}
           />
         </Box>
@@ -219,7 +223,12 @@ export function RoundReveal({
       </Box>
 
       {reveal.finalStretchNext && (
-        <FinalStretchBanner rounds={reveal.finalStretchNext.rounds} presenter={presenter} lastCall={speedChoice} />
+        <FinalStretchBanner
+          rounds={reveal.finalStretchNext.rounds}
+          firstRound={reveal.roundIndex + 2}
+          presenter={presenter}
+          lastCall={speedChoice}
+        />
       )}
 
       <Box
@@ -228,6 +237,7 @@ export function RoundReveal({
           border: '1px solid rgba(20,33,63,0.06)',
           borderRadius: '24px',
           p: { xs: 2, sm: 2.5 },
+          boxShadow: panelShadow(heat, 'none'),
         }}
       >
         <Typography

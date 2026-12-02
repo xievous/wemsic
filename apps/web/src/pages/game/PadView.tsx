@@ -36,6 +36,7 @@ export function PadView({
         pickNote={missedPickNote(gameMode, answers.selectedOption, score)}
         bonus={score > 0 ? bonusNote(reveal.pointsMultiplier, reveal.comebackPlayerIds.includes(playerId)) : null}
         finalStretchRounds={reveal.finalStretchNext?.rounds ?? null}
+        finalStretchFirstRound={reveal.roundIndex + 2}
         speedChoice={gameMode === 'speed_choice'}
       />
     );
@@ -132,6 +133,7 @@ function PadRoundScore({
   pickNote,
   bonus,
   finalStretchRounds,
+  finalStretchFirstRound,
   speedChoice,
 }: {
   score: number;
@@ -139,6 +141,7 @@ function PadRoundScore({
   /** Why the points were bigger: the final stretch, the comeback boost. */
   bonus: string | null;
   finalStretchRounds: number | null;
+  finalStretchFirstRound: number;
   speedChoice: boolean;
 }) {
   const scored = score > 0;
@@ -174,7 +177,7 @@ function PadRoundScore({
       </Box>
       {finalStretchRounds !== null && (
         <Box sx={{ width: '100%', maxWidth: 420 }}>
-          <FinalStretchBanner rounds={finalStretchRounds} lastCall={speedChoice} />
+          <FinalStretchBanner rounds={finalStretchRounds} firstRound={finalStretchFirstRound} lastCall={speedChoice} />
         </Box>
       )}
       <Typography color="text.secondary" sx={{ textAlign: 'center' }}>

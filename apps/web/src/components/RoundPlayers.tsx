@@ -2,6 +2,7 @@ import { memo, useRef } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { COMPACT_ROSTER_AFTER, type GameMode, type RoundPlayerStatus, type TriviaKind } from '@wemsic/shared';
 import { ComebackBadge, ComebackTag } from './CatchUpTags';
+import { panelShadow, useHeat } from './heatTheme';
 import { PlayerAvatar } from './PlayerAvatar';
 
 const HEADER_SX = { fontWeight: 700, fontSize: '1.4rem', fontFamily: '"Fredoka", sans-serif' } as const;
@@ -60,6 +61,7 @@ export const RoundPlayers = memo(function RoundPlayers({
   }
 
   // A big room shows an avatar grid with a bar for how many have answered.
+  const heat = useHeat();
   const compact = players.length > COMPACT_ROSTER_AFTER;
   const answered = players.filter((p) =>
     isTyping ? p.bothCorrect || (p.artistCorrect && p.titleCorrect) : p.done,
@@ -72,7 +74,7 @@ export const RoundPlayers = memo(function RoundPlayers({
         border: '1px solid rgba(20,33,63,0.06)',
         borderRadius: '24px',
         p: 2.5,
-        boxShadow: '0 18px 40px -28px rgba(20,33,63,0.3)',
+        boxShadow: panelShadow(heat, '0 18px 40px -28px rgba(20,33,63,0.3)'),
       }}
     >
       {compact ? (
