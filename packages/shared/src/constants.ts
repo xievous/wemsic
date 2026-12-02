@@ -25,7 +25,7 @@ export const SPEED_CHOICE_RIGHT_POINTS = 500;
 export const FINAL_STRETCH_MULTIPLIER = 2;
 /** Catch-up rules: right answers from players in the bottom half are worth this much more. */
 export const COMEBACK_BOOST = 1.5;
-/** Catch-up rules: the boost starts on this round (0-based), once the standings mean something. */
+/** Catch-up rules: the boost never starts before this round (0-based); in longer games it waits for the second half. */
 export const COMEBACK_FROM_ROUND = 3;
 
 export const TYPING_ARTIST_POINTS = 400;

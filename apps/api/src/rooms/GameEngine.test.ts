@@ -342,20 +342,21 @@ describe('GameEngine: catch-up rules', () => {
     expect(starts).toEqual([1, 1, 1, 2, 2, 2]);
   });
 
-  it('boosts the bottom half from round four, and shows who has it', async () => {
+  it('boosts the bottom half from the second half of the game, and shows who has it', async () => {
     const players = ['p1', 'p2', 'p3', 'p4'];
     const s = setup({ tracks: makeTracks('p1', 12), rounds: 10, players, catchUp: true });
-    const reveals = await playAll(s, 4, (r) => (r < 3 ? ['p1', 'p2'] : players), players);
+    const reveals = await playAll(s, 6, (r) => (r < 5 ? ['p1', 'p2'] : players), players);
 
-    const fourth = reveals[3]!;
+    // Round 6 of 10 is the first with the boost.
+    const fourth = reveals[5]!;
     expect(fourth.comebackPlayerIds.sort()).toEqual(['p3', 'p4']);
     // Everyone answered right at the same moment; only the boost differs.
     expect(fourth.roundScores.p3).toBe(Math.floor(fourth.roundScores.p1! * 1.5));
     expect(fourth.roundScores.p4).toBe(fourth.roundScores.p3);
     expect(fourth.roundScores.p2).toBe(fourth.roundScores.p1);
-    const statuses = s.events.filter((e) => e.type === 'start').at(3)!.payload as RoundStartPayload;
+    const statuses = s.events.filter((e) => e.type === 'start').at(5)!.payload as RoundStartPayload;
     expect(statuses.players.filter((p) => p.comeback).map((p) => p.playerId).sort()).toEqual(['p3', 'p4']);
-    expect(reveals.slice(0, 3).every((r) => r.comebackPlayerIds.length === 0)).toBe(true);
+    expect(reveals.slice(0, 5).every((r) => r.comebackPlayerIds.length === 0)).toBe(true);
   });
 
   /** Four players, four rounds: the last one is the final stretch. Everyone ties going into it. */

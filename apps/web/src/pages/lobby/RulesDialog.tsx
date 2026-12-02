@@ -14,7 +14,6 @@ import {
 } from '@mui/material';
 import {
   COMEBACK_BOOST,
-  COMEBACK_FROM_ROUND,
   FINAL_STRETCH_MULTIPLIER,
   SPEED_CHOICE_MAX_POINTS,
   SPEED_CHOICE_MIN_POINTS,
@@ -22,6 +21,7 @@ import {
   TYPING_ARTIST_POINTS,
   TYPING_BOTH_POINTS,
   TYPING_TITLE_POINTS,
+  comebackStartRound,
   finalStretchStart,
   type LobbyState,
 } from '@wemsic/shared';
@@ -199,7 +199,7 @@ function RulesDialog({
                 }
                 title="Comeback boost"
               >
-                From round {COMEBACK_FROM_ROUND + 1}, the bottom half of the leaderboard gets +{boostPercent}% on right
+                From round {comebackStartRound(rounds) + 1}, the bottom half of the leaderboard gets +{boostPercent}% on right
                 answers, ties included. Look for the rocket next to their name.
               </Boost>
             </Box>
