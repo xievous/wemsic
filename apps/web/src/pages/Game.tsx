@@ -141,6 +141,7 @@ export function Game() {
     revealProgress:
       revealEndsAt > 0 ? Math.min(100, (revealTimeLeft / revealDurationMs) * 100) : 0,
     timerExpired,
+    lastCall: !!roundProgress?.lastCall,
     showOthersGuesses,
     myBothCorrect: showOthersGuesses
       ? lastTypingResult?.bothCorrect

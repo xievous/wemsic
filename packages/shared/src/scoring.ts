@@ -2,6 +2,9 @@ import {
   COMEBACK_BOOST,
   COMEBACK_FROM_ROUND,
   FINAL_STRETCH_MULTIPLIER,
+  LAST_CALL_AT_SHARE,
+  LAST_CALL_MIN_LEFT_MS,
+  LAST_CALL_MIN_ROUND_SHARE,
   SPEED_CHOICE_MAX_POINTS,
   SPEED_CHOICE_MIN_POINTS,
   SPEED_CHOICE_RIGHT_POINTS,
@@ -78,6 +81,29 @@ export function comebackPlayerIds(
       return someoneAhead && lowestPlace > topHalf;
     })
     .map(([playerId]) => playerId);
+}
+
+/**
+ * Last call: the round's new end once enough players have answered, or the
+ * current end when it shouldn't move. The rest get half the time that was
+ * left, but at least LAST_CALL_MIN_LEFT_MS, and the round never ends before
+ * LAST_CALL_MIN_ROUND_SHARE of its full length. It never adds time.
+ */
+export function lastCallEndsAt(
+  now: number,
+  roundStartedAt: number,
+  roundDurationMs: number,
+  currentEndsAt: number,
+): number {
+  const left = currentEndsAt - now;
+  const proposed = now + Math.max(LAST_CALL_MIN_LEFT_MS, left / 2);
+  const earliest = roundStartedAt + Math.ceil(roundDurationMs * LAST_CALL_MIN_ROUND_SHARE);
+  return Math.min(currentEndsAt, Math.max(proposed, earliest));
+}
+
+/** Last call fires once this many of the players have answered (at least 2 players). */
+export function lastCallThreshold(players: number): number | null {
+  return players < 2 ? null : Math.ceil(players * LAST_CALL_AT_SHARE);
 }
 
 /** A round's points after the final-stretch multiplier and any comeback boost. */

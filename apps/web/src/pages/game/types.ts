@@ -21,6 +21,8 @@ export interface GameViewProps {
   /** Remaining between-rounds time as a 0–100 percentage. */
   revealProgress: number;
   timerExpired: boolean;
+  /** Final stretch: last call has cut the clock this round. */
+  lastCall: boolean;
   showOthersGuesses: boolean;
   myBothCorrect: boolean | undefined;
   /** Trivia typing: my answer is final for this round. */

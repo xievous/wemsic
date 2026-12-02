@@ -23,6 +23,7 @@ export function RoundReveal({
   revealProgress,
   pickNote = null,
   presenter = false,
+  speedChoice = false,
 }: {
   roomCode: string;
   reveal: RoundRevealPayload;
@@ -31,6 +32,8 @@ export function RoundReveal({
   /** Shown under "No points": what this player picked, if anything. */
   pickNote?: string | null;
   presenter?: boolean;
+  /** Speed choice: the final stretch brings last call. */
+  speedChoice?: boolean;
 }) {
   const myScore = reveal.roundScores[playerId] ?? 0;
   const scored = myScore > 0;
@@ -215,7 +218,7 @@ export function RoundReveal({
       </Box>
 
       {reveal.finalStretchNext && (
-        <FinalStretchBanner rounds={reveal.finalStretchNext.rounds} presenter={presenter} />
+        <FinalStretchBanner rounds={reveal.finalStretchNext.rounds} presenter={presenter} lastCall={speedChoice} />
       )}
 
       <Box

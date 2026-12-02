@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { TRIVIA_QUESTIONS } from '@wemsic/shared';
-import { ComebackTag, DoublePointsTag, FinalStretchBanner, bonusNote } from '../../components/CatchUpTags';
+import { ComebackTag, DoublePointsTag, FinalStretchBanner, LastCallTag, bonusNote } from '../../components/CatchUpTags';
 import { popIn } from '../../styles/animations';
 import { AnswerStatus, McqOptions, TypingInput } from './AnswerControls';
 import type { GameViewProps } from './types';
@@ -21,6 +21,7 @@ export function PadView({
   timeLeft,
   progress,
   timerExpired,
+  lastCall,
   myBothCorrect,
   triviaLocked,
   typingHint,
@@ -35,6 +36,7 @@ export function PadView({
         pickNote={missedPickNote(gameMode, answers.selectedOption, score)}
         bonus={score > 0 ? bonusNote(reveal.pointsMultiplier, reveal.comebackPlayerIds.includes(playerId)) : null}
         finalStretchRounds={reveal.finalStretchNext?.rounds ?? null}
+        speedChoice={gameMode === 'speed_choice'}
       />
     );
   }
@@ -47,6 +49,7 @@ export function PadView({
       {(round.pointsMultiplier > 1 || boosted) && (
         <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
           {round.pointsMultiplier > 1 && <DoublePointsTag />}
+          {lastCall && <LastCallTag />}
           {boosted && <ComebackTag />}
         </Stack>
       )}
@@ -84,7 +87,7 @@ export function PadView({
             width: `${progress}%`,
             borderRadius: 999,
             background:
-              timeLeft <= 5000
+              lastCall || timeLeft <= 5000
                 ? 'linear-gradient(90deg, #FF7849, #FFB020)'
                 : 'linear-gradient(90deg, #16C79A, #2DB7FF)',
             transition: 'width 100ms linear',
@@ -129,12 +132,14 @@ function PadRoundScore({
   pickNote,
   bonus,
   finalStretchRounds,
+  speedChoice,
 }: {
   score: number;
   pickNote: string | null;
   /** Why the points were bigger: the final stretch, the comeback boost. */
   bonus: string | null;
   finalStretchRounds: number | null;
+  speedChoice: boolean;
 }) {
   const scored = score > 0;
   return (
@@ -169,7 +174,7 @@ function PadRoundScore({
       </Box>
       {finalStretchRounds !== null && (
         <Box sx={{ width: '100%', maxWidth: 420 }}>
-          <FinalStretchBanner rounds={finalStretchRounds} />
+          <FinalStretchBanner rounds={finalStretchRounds} lastCall={speedChoice} />
         </Box>
       )}
       <Typography color="text.secondary" sx={{ textAlign: 'center' }}>

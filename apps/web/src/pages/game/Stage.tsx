@@ -5,7 +5,7 @@ import { Eko } from '../../components/eko/Eko';
 import { danceMove, roundFace } from '../../components/eko/ekoMood';
 import { RoundProgressBar } from '../../components/RoundProgressBar';
 import { popIn } from '../../styles/animations';
-import { ComebackTag, DoublePointsTag } from '../../components/CatchUpTags';
+import { ComebackTag, DoublePointsTag, LastCallTag } from '../../components/CatchUpTags';
 import { EnableSoundButton, VolumeControl } from './SoundControls';
 
 /**
@@ -23,6 +23,7 @@ export function Stage({
   presenter = false,
   doublePoints = false,
   boosted = false,
+  lastCall = false,
 }: {
   roomCode: string;
   roundIndex: number;
@@ -37,10 +38,12 @@ export function Stage({
   doublePoints?: boolean;
   /** This player has the comeback boost this round. */
   boosted?: boolean;
+  /** Final stretch: last call has cut the clock. */
+  lastCall?: boolean;
 }) {
   const { enabled: audioEnabled, enableAudio, volume, setVolume, effectsOn, setEffectsOn } = useAudio();
   const seconds = (timeLeft / 1000).toFixed(1);
-  const low = timeLeft <= 5000;
+  const low = lastCall || timeLeft <= 5000;
   // Eko's width, and the gap kept clear for it (the svg is 1.16 times taller than wide).
   const eko = presenter ? { xs: 110, sm: 200 } : { xs: 84, sm: 140 };
   return (
@@ -75,6 +78,7 @@ export function Stage({
                 Round {roundIndex + 1} of {totalRounds}
               </Typography>
               {doublePoints && <DoublePointsTag size={presenter ? 'large' : 'default'} />}
+              {lastCall && <LastCallTag size={presenter ? 'large' : 'default'} />}
               {boosted && <ComebackTag />}
             </Stack>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5, ml: -0.5 }}>
