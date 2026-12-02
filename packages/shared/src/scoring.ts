@@ -58,7 +58,15 @@ export function roundPointsMultiplier(roundIndex: number, totalRounds: number, c
 }
 
 /**
- * Who gets the comeback boost this round: from the fourth round on, everyone
+ * The first round (0-based) with the comeback boost: the second half of the
+ * game, so the standings mean something, and never before the fourth round.
+ */
+export function comebackStartRound(totalRounds: number): number {
+  return Math.max(COMEBACK_FROM_ROUND, Math.floor(totalRounds / 2));
+}
+
+/**
+ * Who gets the comeback boost this round: from comebackStartRound on, everyone
  * in the bottom half of the standings going into it. A tie counts at the
  * bottom of its places, so a crowd still on 0 all get it. Nobody gets it
  * when nobody is ahead of them.
@@ -66,9 +74,10 @@ export function roundPointsMultiplier(roundIndex: number, totalRounds: number, c
 export function comebackPlayerIds(
   scores: ReadonlyMap<string, number>,
   roundIndex: number,
+  totalRounds: number,
   catchUp: boolean,
 ): string[] {
-  if (!catchUp || roundIndex < COMEBACK_FROM_ROUND || scores.size < 2) return [];
+  if (!catchUp || roundIndex < comebackStartRound(totalRounds) || scores.size < 2) return [];
   const all = [...scores.values()];
   const topHalf = Math.ceil(scores.size / 2);
   return [...scores.entries()]

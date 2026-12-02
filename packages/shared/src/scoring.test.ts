@@ -12,6 +12,7 @@ import {
   applyCatchUp,
   applyTypingTimeBonus,
   comebackPlayerIds,
+  comebackStartRound,
   finalStretchStart,
   roundPointsMultiplier,
   evaluateTypingSubmission,
@@ -54,27 +55,34 @@ describe('catch-up rules', () => {
     expect(roundPointsMultiplier(9, 10, false)).toBe(1);
   });
 
-  it('boosts the bottom half from the fourth round on', () => {
+  it('starts the boost in the second half, never before round four', () => {
+    expect([4, 5, 6, 10, 15, 20].map(comebackStartRound)).toEqual([3, 3, 3, 5, 7, 10]);
+    const scores = new Map([['a', 3000], ['b', 0]]);
+    expect(comebackPlayerIds(scores, 4, 10, true)).toEqual([]);
+    expect(comebackPlayerIds(scores, 5, 10, true)).toEqual(['b']);
+  });
+
+  it('boosts the bottom half from the fourth round on in a short game', () => {
     const scores = new Map([['a', 3000], ['b', 2000], ['c', 900], ['d', 0]]);
-    expect(comebackPlayerIds(scores, 3, true).sort()).toEqual(['c', 'd']);
-    expect(comebackPlayerIds(scores, 2, true)).toEqual([]);
-    expect(comebackPlayerIds(scores, 3, false)).toEqual([]);
+    expect(comebackPlayerIds(scores, 3, 6, true).sort()).toEqual(['c', 'd']);
+    expect(comebackPlayerIds(scores, 2, 6, true)).toEqual([]);
+    expect(comebackPlayerIds(scores, 3, 6, false)).toEqual([]);
   });
 
   it('boosts nobody when everyone is level, and both players tied at the bottom', () => {
-    expect(comebackPlayerIds(new Map([['a', 0], ['b', 0]]), 5, true)).toEqual([]);
+    expect(comebackPlayerIds(new Map([['a', 0], ['b', 0]]), 5, 6, true)).toEqual([]);
     const scores = new Map([['a', 3000], ['b', 2000], ['c', 0], ['d', 0], ['e', 0], ['f', 5000]]);
-    expect(comebackPlayerIds(scores, 5, true).sort()).toEqual(['c', 'd', 'e']);
+    expect(comebackPlayerIds(scores, 5, 6, true).sort()).toEqual(['c', 'd', 'e']);
   });
 
   it('boosts a crowd tied on 0 even when fewer than half have scored', () => {
     const scores = new Map<string, number>(Array.from({ length: 20 }, (_, i) => [`p${i}`, i < 8 ? 1000 : 0]));
-    expect(comebackPlayerIds(scores, 3, true)).toHaveLength(12);
+    expect(comebackPlayerIds(scores, 3, 6, true)).toHaveLength(12);
   });
 
   it('in an odd-sized room, boosts the bottom two of five', () => {
     const scores = new Map([['a', 5], ['b', 4], ['c', 3], ['d', 2], ['e', 1]]);
-    expect(comebackPlayerIds(scores, 3, true).sort()).toEqual(['d', 'e']);
+    expect(comebackPlayerIds(scores, 3, 6, true).sort()).toEqual(['d', 'e']);
   });
 
   it('applies the multiplier and the boost to the round points', () => {

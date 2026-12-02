@@ -7,6 +7,7 @@ import { revealMood } from '../../components/eko/ekoMood';
 import { PlayerAvatar } from '../../components/PlayerAvatar';
 import { RoundProgressBar } from '../../components/RoundProgressBar';
 import { ScoreList } from '../../components/ScoreList';
+import { comebackClimbs } from '../../components/comebackClimbs';
 import { popIn } from '../../styles/animations';
 
 const LABEL_SX = { fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' } as const;
@@ -236,6 +237,7 @@ export function RoundReveal({
           myId={playerId}
           compact={reveal.leaderboard.length > COMPACT_ROSTER_AFTER}
           gains={reveal.roundScores}
+          climbs={comebackClimbs(reveal.leaderboard, reveal.roundScores, reveal.comebackPlayerIds)}
           large
         />
       </Box>

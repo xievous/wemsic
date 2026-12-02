@@ -601,7 +601,7 @@ export class GameEngine {
       triviaAnswers: new Map(),
       // Standings going into the round decide the boost, so it can't change mid-round.
       pointsMultiplier: roundPointsMultiplier(this.roundIndex, this.totalRounds, this.catchUp),
-      comeback: new Set(comebackPlayerIds(this.scores, this.roundIndex, this.catchUp)),
+      comeback: new Set(comebackPlayerIds(this.scores, this.roundIndex, this.totalRounds, this.catchUp)),
     };
 
     const payload: RoundStartPayload = {
