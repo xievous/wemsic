@@ -3,6 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { COMEBACK_BOOST, FINAL_STRETCH_MULTIPLIER } from '@wemsic/shared';
 import { popIn } from '../styles/animations';
 import { INK } from '../theme';
+import { HEAT_THEME, type Heat } from './heatTheme';
 
 /** Amber is the reward colour: double points and the comeback boost. */
 const AMBER = '#FFB020';
@@ -87,46 +88,106 @@ function Tag({ label, size, icon = false }: { label: string; size: Size; icon?: 
   );
 }
 
-/** Between rounds, the round before the final stretch: everyone should know it's coming. */
+/**
+ * Between rounds, the round before the final stretch: everyone should know
+ * it's coming. A red card that previews the heat ahead: the ×2, what it
+ * means, and a meter with one step per stretch round, warming to red.
+ */
 export function FinalStretchBanner({
   rounds,
+  firstRound,
   presenter = false,
   lastCall = false,
 }: {
   rounds: number;
+  /** The first stretch round's number (1-based), for the meter. */
+  firstRound: number;
   presenter?: boolean;
   /** Speed choice: warn that the clock speeds up once half the room has answered. */
   lastCall?: boolean;
 }) {
+  const roundNumbers = Array.from({ length: rounds }, (_, i) => firstRound + i);
+  const lastRound = firstRound + rounds - 1;
   return (
     <Box
       role="status"
       sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        columnGap: presenter ? 4 : 3,
+        rowGap: 2,
         borderRadius: '24px',
-        px: { xs: 2.5, sm: 3.5 },
-        py: { xs: 2, sm: presenter ? 3 : 2.5 },
-        bgcolor: AMBER,
-        color: INK,
-        boxShadow: '0 6px 0 #D98E00',
+        px: { xs: 2.5, sm: presenter ? 4 : 3 },
+        py: { xs: 2.5, sm: presenter ? 3.5 : 3 },
+        color: '#fff',
+        background: HEAT_THEME[3].stage,
+        boxShadow: '0 0 0 2px rgba(255,59,78,0.6), 0 24px 50px -28px rgba(216,40,63,0.8)',
         animation: `${popIn} 0.5s cubic-bezier(0.16,1,0.3,1) 0.3s both`,
+        '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
       }}
     >
       <Typography
+        aria-hidden
         sx={{
           fontFamily: '"Fredoka", sans-serif',
-          fontWeight: 700,
-          lineHeight: 1.1,
-          fontSize: presenter ? { xs: '2rem', sm: '3rem' } : { xs: '1.6rem', sm: '2.1rem' },
+          fontWeight: 600,
+          lineHeight: 1,
+          color: '#FFD27A',
+          fontSize: presenter ? { xs: '3.2rem', sm: '4.5rem' } : { xs: '2.6rem', sm: '3.4rem' },
         }}
       >
-        Final stretch!
+        ×{FINAL_STRETCH_MULTIPLIER}
       </Typography>
-      <Typography
-        sx={{ fontWeight: 600, mt: 0.5, fontSize: presenter ? { xs: '1.2rem', sm: '1.6rem' } : { xs: '1.05rem', sm: '1.25rem' } }}
-      >
-        {rounds === 1 ? 'The last round is worth double points.' : `The last ${rounds} rounds are worth double points.`}
-        {lastCall && ' Once half of you have answered, the clock speeds up.'}
-      </Typography>
+      <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
+        <Typography
+          sx={{
+            fontFamily: '"Fredoka", sans-serif',
+            fontWeight: 600,
+            lineHeight: 1.15,
+            fontSize: presenter ? { xs: '1.8rem', sm: '2.4rem' } : { xs: '1.5rem', sm: '1.8rem' },
+          }}
+        >
+          Final stretch
+        </Typography>
+        <Typography sx={{ mt: 0.5, fontWeight: 500, lineHeight: 1.4, fontSize: presenter ? { xs: '1.15rem', sm: '1.45rem' } : { xs: '1.05rem', sm: '1.2rem' } }}>
+          {rounds === 1 ? 'The last round scores double.' : `Rounds ${firstRound} to ${lastRound} score double.`}
+        </Typography>
+        {lastCall && (
+          <Typography sx={{ mt: 0.25, opacity: 0.8, lineHeight: 1.4, fontSize: presenter ? { xs: '1.05rem', sm: '1.3rem' } : { xs: '0.95rem', sm: '1.05rem' } }}>
+            Once half of you have answered, the clock speeds up.
+          </Typography>
+        )}
+      </Box>
+      <Box aria-hidden sx={{ display: 'flex', gap: 1 }}>
+        {roundNumbers.map((n) => {
+          const heat = Math.max(1, 3 - (lastRound - n)) as Heat;
+          return (
+            <Box key={n} sx={{ textAlign: 'center' }}>
+              <Box
+                sx={{
+                  width: presenter ? 56 : 44,
+                  height: presenter ? 14 : 10,
+                  borderRadius: 999,
+                  background: HEAT_THEME[heat].bar,
+                }}
+              />
+              <Typography
+                sx={{
+                  mt: 0.75,
+                  fontFamily: '"Fredoka", sans-serif',
+                  fontWeight: 600,
+                  fontSize: presenter ? '1.15rem' : '1rem',
+                  opacity: 0.85,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {n}
+              </Typography>
+            </Box>
+          );
+        })}
+      </Box>
     </Box>
   );
 }

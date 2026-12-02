@@ -12,6 +12,7 @@ import { FloatingEnableSound } from './game/SoundControls';
 import type { GameViewProps } from './game/types';
 import { useRoundFx } from './game/useRoundFx';
 import { HEAT_PLAYBACK_RATE, stretchHeat } from './game/stretchHeat';
+import { HeatContext } from '../components/heatTheme';
 
 export function Game() {
   const { code } = useParams<{ code: string }>();
@@ -160,14 +161,16 @@ export function Game() {
   const maxWidth = isPresenter ? (inRound ? 'xl' : 'lg') : inRound && !isPad ? 'lg' : 'md';
 
   return (
-    <Layout maxWidth={maxWidth}>
-      {isPresenter ? (
-        <PresenterView {...viewProps} />
-      ) : isPad ? (
-        <PadView {...viewProps} />
-      ) : (
-        <PlayerView {...viewProps} />
-      )}
+    <Layout maxWidth={maxWidth} heat={heat}>
+      <HeatContext.Provider value={heat}>
+        {isPresenter ? (
+          <PresenterView {...viewProps} />
+        ) : isPad ? (
+          <PadView {...viewProps} />
+        ) : (
+          <PlayerView {...viewProps} />
+        )}
+      </HeatContext.Provider>
       {showFloatingEnableSound && <FloatingEnableSound onEnable={enableAudio} />}
       <ReconnectingBanner />
     </Layout>

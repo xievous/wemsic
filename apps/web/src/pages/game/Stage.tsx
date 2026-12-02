@@ -6,18 +6,8 @@ import { roundFace, roundMove } from '../../components/eko/ekoMood';
 import { RoundProgressBar } from '../../components/RoundProgressBar';
 import { popIn } from '../../styles/animations';
 import { ComebackTag, DoublePointsTag, LastCallTag } from '../../components/CatchUpTags';
+import { HEAT_THEME, type Heat } from '../../components/heatTheme';
 import { EnableSoundButton, VolumeControl } from './SoundControls';
-
-/**
- * The stage per final-stretch heat (0 to 3): the usual navy, then an amber
- * ring and glow, plum to red, and full red alert on the last round.
- */
-const HEAT_STAGE = [
-  { background: 'linear-gradient(135deg, #0E1A3C 0%, #1A2A6B 55%, #2A3F9E 100%)', ring: null },
-  { background: 'linear-gradient(135deg, #0E1A3C 0%, #1A2A6B 55%, #2A3F9E 100%)', ring: '0 0 0 3px #FFB020, inset 0 -80px 80px -40px rgba(255,120,73,0.45)' },
-  { background: 'linear-gradient(140deg, #2A0F3A 0%, #6B1640 55%, #B8323A 100%)', ring: '0 0 0 3px #FF7849' },
-  { background: 'linear-gradient(140deg, #3B0B16 0%, #8E1430 58%, #D8283F 100%)', ring: '0 0 0 3px #FF3B4E, 0 20px 60px -20px rgba(216,40,63,0.8)' },
-] as const;
 
 /**
  * The dark "now playing" card with the countdown, equalizer and sound
@@ -53,12 +43,12 @@ export function Stage({
   /** Final stretch: last call has cut the clock. */
   lastCall?: boolean;
   /** Final-stretch heat, 0 to 3 (see stretchHeat). */
-  heat?: 0 | 1 | 2 | 3;
+  heat?: Heat;
 }) {
   const { enabled: audioEnabled, enableAudio, volume, setVolume, effectsOn, setEffectsOn } = useAudio();
   const seconds = (timeLeft / 1000).toFixed(1);
   const low = lastCall || timeLeft <= 5000;
-  const stage = HEAT_STAGE[heat];
+  const stage = HEAT_THEME[heat];
   // Eko's width, and the gap kept clear for it (the svg is 1.16 times taller than wide).
   const eko = presenter ? { xs: 110, sm: 200 } : { xs: 84, sm: 140 };
   return (
@@ -69,8 +59,8 @@ export function Stage({
         borderRadius: presenter ? '32px' : '28px',
         p: presenter ? { xs: 3, sm: 4.5 } : { xs: 2.5, sm: 3.5 },
         color: '#fff',
-        background: stage.background,
-        boxShadow: [stage.ring, '0 30px 60px -30px rgba(14,26,60,0.75)'].filter(Boolean).join(', '),
+        background: stage.stage,
+        boxShadow: [stage.stageRing, '0 30px 60px -30px rgba(14,26,60,0.75)'].filter(Boolean).join(', '),
       }}
     >
       {/*
