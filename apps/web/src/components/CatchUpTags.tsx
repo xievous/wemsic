@@ -11,30 +11,12 @@ const BOOST_PERCENT = Math.round((COMEBACK_BOOST - 1) * 100);
 
 type Size = 'default' | 'large';
 
-/** "×2 points" on a final-stretch round. */
-export function DoublePointsTag({ size = 'default' }: { size?: Size }) {
-  return (
-    <Tag size={size} label={`×${FINAL_STRETCH_MULTIPLIER} points`} />
-  );
-}
-
 /** Final stretch, speed choice: half the room has answered, so the clock was cut. */
 export function LastCallTag({ size = 'default' }: { size?: Size }) {
   return <Tag size={size} label="Last call" />;
 }
 
-/** This player's right answers get the comeback boost this round. */
-export function ComebackTag({ size = 'default', short = false }: { size?: Size; short?: boolean }) {
-  return (
-    <Tag
-      size={size}
-      icon
-      label={short ? `+${BOOST_PERCENT}%` : `Comeback boost +${BOOST_PERCENT}%`}
-    />
-  );
-}
-
-/** The boost as a small rocket on an avatar, for the tight 20-player grid. */
+/** The comeback boost as a small rocket on a player's avatar. */
 export function ComebackBadge() {
   return (
     <Box
@@ -60,7 +42,7 @@ export function ComebackBadge() {
   );
 }
 
-function Tag({ label, size, icon = false }: { label: string; size: Size; icon?: boolean }) {
+function Tag({ label, size }: { label: string; size: Size }) {
   const large = size === 'large';
   return (
     <Box
@@ -82,7 +64,6 @@ function Tag({ label, size, icon = false }: { label: string; size: Size; icon?: 
         animation: `${popIn} 0.45s cubic-bezier(0.16,1,0.3,1)`,
       }}
     >
-      {icon && <RocketLaunchRoundedIcon sx={{ fontSize: '1.1em' }} />}
       {label}
     </Box>
   );

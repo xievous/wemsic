@@ -1,7 +1,7 @@
 import { memo, useRef } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { COMPACT_ROSTER_AFTER, type GameMode, type RoundPlayerStatus, type TriviaKind } from '@wemsic/shared';
-import { ComebackBadge, ComebackTag } from './CatchUpTags';
+import { ComebackBadge } from './CatchUpTags';
 import { panelShadow, useHeat } from './heatTheme';
 import { PlayerAvatar } from './PlayerAvatar';
 
@@ -197,7 +197,10 @@ export const RoundPlayers = memo(function RoundPlayers({
                 transition: 'background-color 200ms ease',
               }}
             >
-              <PlayerAvatar id={p.playerId} size={52} done={isTyping ? bothCorrect : done} />
+              <Box sx={{ position: 'relative', flexShrink: 0 }}>
+                <PlayerAvatar id={p.playerId} size={52} done={isTyping ? bothCorrect : done} />
+                {p.comeback && <ComebackBadge />}
+              </Box>
               <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Typography fontWeight={700} noWrap sx={{ fontSize: '1.3rem', lineHeight: 1.15 }}>
                   {p.displayName}
@@ -209,7 +212,6 @@ export const RoundPlayers = memo(function RoundPlayers({
                   {secondary}
                 </Typography>
               </Box>
-              {p.comeback && <ComebackTag short />}
               {isTyping ? (
                 <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
                   <StatusPill on={artistCorrect} label="Artist" />

@@ -62,10 +62,8 @@ export function PlayerView({
             progress={progress}
             typing={isTyping}
             question={round.trivia && TRIVIA_QUESTIONS[round.trivia]}
-            doublePoints={round.pointsMultiplier > 1}
             lastCall={lastCall}
             heat={heat}
-            boosted={!!playerStatuses.find((p) => p.playerId === playerId)?.comeback}
           />
 
           <AnswerStatus
