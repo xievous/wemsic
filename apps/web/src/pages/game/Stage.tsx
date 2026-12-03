@@ -5,7 +5,6 @@ import { Eko } from '../../components/eko/Eko';
 import { roundFace, roundMove } from '../../components/eko/ekoMood';
 import { RoundProgressBar } from '../../components/RoundProgressBar';
 import { popIn } from '../../styles/animations';
-import { ComebackTag, DoublePointsTag, LastCallTag } from '../../components/CatchUpTags';
 import { HEAT_THEME, type Heat } from '../../components/heatTheme';
 import { EnableSoundButton, VolumeControl } from './SoundControls';
 
@@ -22,8 +21,6 @@ export function Stage({
   typing,
   question,
   presenter = false,
-  doublePoints = false,
-  boosted = false,
   lastCall = false,
   heat = 0,
 }: {
@@ -36,10 +33,6 @@ export function Stage({
   /** Trivia rounds: what this round asks. */
   question?: string;
   presenter?: boolean;
-  /** Final stretch: this round is worth double. */
-  doublePoints?: boolean;
-  /** This player has the comeback boost this round. */
-  boosted?: boolean;
   /** Final stretch: last call has cut the clock. */
   lastCall?: boolean;
   /** Final-stretch heat, 0 to 3 (see stretchHeat). */
@@ -82,9 +75,6 @@ export function Stage({
               >
                 {heat === 3 ? 'Last round' : `Round ${roundIndex + 1} of ${totalRounds}`}
               </Typography>
-              {doublePoints && <DoublePointsTag size={presenter ? 'large' : 'default'} />}
-              {lastCall && <LastCallTag size={presenter ? 'large' : 'default'} />}
-              {boosted && <ComebackTag />}
             </Stack>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5, ml: -0.5 }}>
               {audioEnabled ? (

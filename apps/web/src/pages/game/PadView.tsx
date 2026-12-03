@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { TRIVIA_QUESTIONS } from '@wemsic/shared';
-import { ComebackTag, DoublePointsTag, FinalStretchBanner, LastCallTag } from '../../components/CatchUpTags';
+import { FinalStretchBanner } from '../../components/CatchUpTags';
 import { pointsPress, tagPop, useBoostedPoints, useBoostSound } from '../../components/boostedPoints';
 import { popIn } from '../../styles/animations';
 import { AnswerStatus, McqOptions, TypingInput } from './AnswerControls';
@@ -18,7 +18,6 @@ export function PadView({
   gameMode,
   round,
   reveal,
-  playerStatuses,
   timeLeft,
   progress,
   timerExpired,
@@ -46,16 +45,8 @@ export function PadView({
   if (!round) return <CueingUpSpinner />;
 
   const isTyping = round.gameMode === 'typing';
-  const boosted = !!playerStatuses.find((p) => p.playerId === playerId)?.comeback;
   return (
     <Stack spacing={2.5}>
-      {(round.pointsMultiplier > 1 || boosted) && (
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-          {round.pointsMultiplier > 1 && <DoublePointsTag />}
-          {lastCall && <LastCallTag />}
-          {boosted && <ComebackTag />}
-        </Stack>
-      )}
       <Box
         sx={{
           display: 'flex',
