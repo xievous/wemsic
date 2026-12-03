@@ -128,7 +128,6 @@ export function Game() {
     playerStatuses,
     reveal,
     playerId: session?.playerId,
-    gameMode: lobby?.settings.gameMode ?? 'speed_choice',
   });
 
   if (!session) return null;
