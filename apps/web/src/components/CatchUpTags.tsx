@@ -9,13 +9,6 @@ import { HEAT_THEME, type Heat } from './heatTheme';
 const AMBER = '#FFB020';
 const BOOST_PERCENT = Math.round((COMEBACK_BOOST - 1) * 100);
 
-type Size = 'default' | 'large';
-
-/** Final stretch, speed choice: half the room has answered, so the clock was cut. */
-export function LastCallTag({ size = 'default' }: { size?: Size }) {
-  return <Tag size={size} label="Last call" />;
-}
-
 /** The comeback boost as a small rocket on a player's avatar. */
 export function ComebackBadge() {
   return (
@@ -38,33 +31,6 @@ export function ComebackBadge() {
       }}
     >
       <RocketLaunchRoundedIcon sx={{ fontSize: 15 }} />
-    </Box>
-  );
-}
-
-function Tag({ label, size }: { label: string; size: Size }) {
-  const large = size === 'large';
-  return (
-    <Box
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 0.5,
-        flexShrink: 0,
-        px: large ? 1.75 : 1.25,
-        py: large ? 0.6 : 0.35,
-        borderRadius: 999,
-        bgcolor: AMBER,
-        color: INK,
-        fontFamily: '"Fredoka", sans-serif',
-        fontWeight: 700,
-        fontSize: large ? { xs: '1.1rem', sm: '1.4rem' } : { xs: '0.95rem', sm: '1.05rem' },
-        lineHeight: 1.2,
-        whiteSpace: 'nowrap',
-        animation: `${popIn} 0.45s cubic-bezier(0.16,1,0.3,1)`,
-      }}
-    >
-      {label}
     </Box>
   );
 }

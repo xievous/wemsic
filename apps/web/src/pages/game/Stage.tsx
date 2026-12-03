@@ -5,7 +5,6 @@ import { Eko } from '../../components/eko/Eko';
 import { roundFace, roundMove } from '../../components/eko/ekoMood';
 import { RoundProgressBar } from '../../components/RoundProgressBar';
 import { popIn } from '../../styles/animations';
-import { LastCallTag } from '../../components/CatchUpTags';
 import { HEAT_THEME, type Heat } from '../../components/heatTheme';
 import { EnableSoundButton, VolumeControl } from './SoundControls';
 
@@ -76,7 +75,6 @@ export function Stage({
               >
                 {heat === 3 ? 'Last round' : `Round ${roundIndex + 1} of ${totalRounds}`}
               </Typography>
-              {lastCall && <LastCallTag size={presenter ? 'large' : 'default'} />}
             </Stack>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5, ml: -0.5 }}>
               {audioEnabled ? (

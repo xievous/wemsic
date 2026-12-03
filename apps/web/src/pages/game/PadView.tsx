@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { TRIVIA_QUESTIONS } from '@wemsic/shared';
-import { FinalStretchBanner, LastCallTag } from '../../components/CatchUpTags';
+import { FinalStretchBanner } from '../../components/CatchUpTags';
 import { pointsPress, tagPop, useBoostedPoints, useBoostSound } from '../../components/boostedPoints';
 import { popIn } from '../../styles/animations';
 import { AnswerStatus, McqOptions, TypingInput } from './AnswerControls';
@@ -47,11 +47,6 @@ export function PadView({
   const isTyping = round.gameMode === 'typing';
   return (
     <Stack spacing={2.5}>
-      {lastCall && (
-        <Box>
-          <LastCallTag />
-        </Box>
-      )}
       <Box
         sx={{
           display: 'flex',
