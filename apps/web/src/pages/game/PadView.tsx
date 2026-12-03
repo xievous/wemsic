@@ -1,7 +1,7 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { TRIVIA_QUESTIONS } from '@wemsic/shared';
 import { ComebackTag, DoublePointsTag, FinalStretchBanner, LastCallTag } from '../../components/CatchUpTags';
-import { pointsPress, tagPop, useBoostedPoints } from '../../components/boostedPoints';
+import { pointsPress, tagPop, useBoostedPoints, useBoostSound } from '../../components/boostedPoints';
 import { popIn } from '../../styles/animations';
 import { AnswerStatus, McqOptions, TypingInput } from './AnswerControls';
 import type { GameViewProps } from './types';
@@ -151,6 +151,7 @@ function PadRoundScore({
 }) {
   const scored = score > 0;
   const points = useBoostedPoints(score, multiplier, boosted);
+  useBoostSound(points);
   return (
     <Stack spacing={2.5} alignItems="center" sx={{ py: { xs: 4, sm: 8 } }}>
       <Box

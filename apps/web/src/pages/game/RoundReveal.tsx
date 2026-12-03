@@ -2,7 +2,7 @@ import { Box, Stack, Typography } from '@mui/material';
 import VolumeUpRoundedIcon from '@mui/icons-material/VolumeUpRounded';
 import { COMPACT_ROSTER_AFTER, TRIVIA_QUESTIONS, type RoundRevealPayload } from '@wemsic/shared';
 import { FinalStretchBanner } from '../../components/CatchUpTags';
-import { pointsPress, tagPop, useBoostedPoints } from '../../components/boostedPoints';
+import { pointsPress, tagPop, useBoostedPoints, useBoostSound } from '../../components/boostedPoints';
 import { Eko } from '../../components/eko/Eko';
 import { revealMood } from '../../components/eko/ekoMood';
 import { PlayerAvatar } from '../../components/PlayerAvatar';
@@ -41,6 +41,7 @@ export function RoundReveal({
   const myScore = reveal.roundScores[playerId] ?? 0;
   const scored = myScore > 0;
   const points = useBoostedPoints(myScore, reveal.pointsMultiplier, reveal.comebackPlayerIds.includes(playerId));
+  useBoostSound(points, !presenter);
   const heat = useHeat();
   const theme = HEAT_THEME[heat];
   const mood = revealMood(roomCode, reveal.roundIndex, myScore, presenter);

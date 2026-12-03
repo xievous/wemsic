@@ -1,6 +1,7 @@
 import { COMEBACK_BOOST } from '@wemsic/shared';
 import { keyframes } from '@mui/system';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useGameFx } from '../audio/useGameFx';
 
 const BOOST_PERCENT = Math.round((COMEBACK_BOOST - 1) * 100);
 
@@ -100,4 +101,21 @@ export function useBoostedPoints(final: number, multiplier: number, boosted: boo
     /** True while the pill should play its press (a bonus just landed). */
     pressed: animate && step > 0,
   };
+}
+
+/**
+ * The boost sound, once each time a bonus lands on the pill (×2, then the
+ * comeback boost a note higher). Silent when the pill doesn't animate.
+ */
+export function useBoostSound(points: { step: number; pressed: boolean; tags: string[] }, enabled = true) {
+  const fx = useGameFx();
+  const fxRef = useRef(fx);
+  fxRef.current = fx;
+  // The comeback boost ("+50%") gets the higher note, whichever bonus came first.
+  const landed = points.tags[points.tags.length - 1];
+  useEffect(() => {
+    if (!enabled || !points.pressed || points.step === 0) return;
+    fxRef.current('boost', landed?.startsWith('+') ? 2 : 1);
+    // Fire once per bonus landing, not on every count-up frame.
+  }, [points.step, points.pressed, enabled]);
 }
