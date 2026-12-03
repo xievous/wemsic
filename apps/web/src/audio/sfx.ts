@@ -14,6 +14,7 @@ export type SfxName =
   | 'reveal'
   | 'correct'
   | 'wrong'
+  | 'boost' // a points bonus lands at the reveal; arg = which (1 = ×2, 2 = comeback)
   | 'winner';
 
 /** One 16th note at 118 BPM. */
@@ -120,6 +121,18 @@ export class SfxEngine {
         this.ep(66, step(3) + 0.13, 0.7, 0.15);
         this.bass(41, step(3));
         break;
+      case 'boost': {
+        // The pill clicks down (a soft thunk), then a quick rise up the hook
+        // into a bright stab. The comeback boost sits a fourth higher.
+        const up = arg >= 2 ? 5 : 0;
+        this.rim(0, 0.28);
+        this.kick(0, 0.45);
+        this.lead(79 + up, step(1), 0.08);
+        this.lead(84 + up, step(2), 0.3);
+        this.chord(CMAJ9.map((m) => m + up), step(2), 0.35);
+        this.hat(step(2), 0.09);
+        break;
+      }
       case 'winner':
         this.winner();
         break;

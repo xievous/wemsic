@@ -12,6 +12,12 @@ describe('fxPlan', () => {
     expect(fxPlan('correct', 'player')).toEqual({ sound: true, buzz: 'correct' });
     expect(fxPlan('someone', 'player')).toEqual({ sound: false, buzz: null });
   });
+
+  it('a points boost plays for the player who got it, and only buzzes a host-mode phone', () => {
+    expect(fxPlan('boost', 'player')).toEqual({ sound: true, buzz: 'lockIn' });
+    expect(fxPlan('boost', 'pad')).toEqual({ sound: false, buzz: 'lockIn' });
+    expect(fxPlan('boost', 'screen')).toEqual({ sound: false, buzz: null });
+  });
 });
 
 describe('tickSecond', () => {

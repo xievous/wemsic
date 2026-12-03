@@ -36,12 +36,13 @@ const EVENT_BUZZ: Partial<Record<FxEvent, BuzzName>> = {
   reveal: 'timeUp',
   correct: 'correct',
   wrong: 'wrong',
+  boost: 'lockIn',
 };
 
 /** Moments only the big screen hears: the room-wide ones. */
 const SCREEN_SOUNDS = new Set<FxEvent>(['countBeat', 'go', 'someone', 'tick', 'reveal', 'winner']);
 /** Moments an online player hears on their own device. */
-const PLAYER_SOUNDS = new Set<FxEvent>(['countBeat', 'go', 'lockIn', 'tick', 'reveal', 'correct', 'wrong', 'winner']);
+const PLAYER_SOUNDS = new Set<FxEvent>(['countBeat', 'go', 'lockIn', 'tick', 'reveal', 'correct', 'wrong', 'boost', 'winner']);
 
 /**
  * For one moment on one kind of device: play the sound? buzz, and how?
