@@ -1,4 +1,4 @@
-import type { GameMode, RoundPlayerStatus, RoundRevealPayload } from '@wemsic/shared';
+import type { RoundPlayerStatus, RoundRevealPayload } from '@wemsic/shared';
 import { useEffect, useRef } from 'react';
 import { revealOutcome, tickSecond } from '../../audio/fx';
 import { useGameFx } from '../../audio/useGameFx';
@@ -18,7 +18,6 @@ export function useRoundFx({
   playerStatuses,
   reveal,
   playerId,
-  gameMode,
 }: {
   roundIndex: number | undefined;
   timeLeft: number;
@@ -27,7 +26,6 @@ export function useRoundFx({
   playerStatuses: RoundPlayerStatus[];
   reveal: RoundRevealPayload | null;
   playerId: string | undefined;
-  gameMode: GameMode;
 }) {
   const fx = useGameFx();
   const fxRef = useRef(fx);
@@ -67,14 +65,14 @@ export function useRoundFx({
   useEffect(() => {
     if (!reveal || revealedRound.current === reveal.roundIndex) return;
     revealedRound.current = reveal.roundIndex;
-    // Speed choice: no sting at the reveal, just the buzz. The points pill's
-    // boost sound is the reveal's moment there.
-    fxRef.current('reveal', undefined, { buzzOnly: gameMode === 'speed_choice' });
+    // No sting at the reveal, just the buzz: the song comes back in, and the
+    // points pill's boost sound is the moment when there's a bonus.
+    fxRef.current('reveal', undefined, { buzzOnly: true });
     const outcome = playerId ? revealOutcome(reveal.roundScores, playerId) : null;
     if (!outcome) return;
     // Right or missed is just a buzz: the song is playing again by then, and a
     // typed answer already got its "right" sound the moment it went in.
     const id = setTimeout(() => fxRef.current(outcome, undefined, { buzzOnly: true }), OUTCOME_DELAY_MS);
     return () => clearTimeout(id);
-  }, [reveal, playerId, gameMode]);
+  }, [reveal, playerId]);
 }
