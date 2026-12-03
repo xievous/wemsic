@@ -11,7 +11,7 @@ import { PresenterView } from './game/PresenterView';
 import { FloatingEnableSound } from './game/SoundControls';
 import type { GameViewProps } from './game/types';
 import { useRoundFx } from './game/useRoundFx';
-import { HEAT_PLAYBACK_RATE, stretchHeat } from './game/stretchHeat';
+import { HEAT_PLAYBACK_RATE, screenHeat } from './game/stretchHeat';
 import { HeatContext } from '../components/heatTheme';
 
 export function Game() {
@@ -42,7 +42,8 @@ export function Game() {
   const playerStatuses = roundProgress?.players ?? round?.players ?? [];
   const previewUrl = round?.previewUrl;
   const roundIndex = round?.roundIndex;
-  const heat = round ? stretchHeat(round.roundIndex, round.totalRounds, round.pointsMultiplier) : 0;
+  // The reveal clears `round`, so the reveal's own round keeps the heat on screen.
+  const heat = screenHeat(round ?? reveal, round?.totalRounds ?? lobby?.settings.roundCount ?? 0);
 
   const timerExpired = timeLeft <= 0 && roundEndsAt > 0;
   const showOthersGuesses = lobby?.settings.showOthersGuesses ?? false;
