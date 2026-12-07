@@ -29,12 +29,12 @@ const VARIANTS: Record<
     barWidth: 6,
     gap: 0.6,
     bars: [
-      { color: 'rgba(255,255,255,0.92)', delay: 0, duration: 0.85 },
-      { color: 'rgba(255,255,255,0.92)', delay: 0.12, duration: 0.95 },
-      { color: 'rgba(255,255,255,0.92)', delay: 0.24, duration: 0.8 },
-      { color: 'rgba(255,255,255,0.92)', delay: 0.08, duration: 1.0 },
-      { color: 'rgba(255,255,255,0.92)', delay: 0.18, duration: 0.9 },
-      { color: 'rgba(255,255,255,0.92)', delay: 0.3, duration: 0.88 },
+      { color: '#00BFD8', delay: 0, duration: 0.85 },
+      { color: '#16C79A', delay: 0.12, duration: 0.95 },
+      { color: '#FFB020', delay: 0.24, duration: 0.8 },
+      { color: '#2DB7FF', delay: 0.08, duration: 1.0 },
+      { color: '#00BFD8', delay: 0.18, duration: 0.9 },
+      { color: '#16C79A', delay: 0.3, duration: 0.88 },
     ],
   },
   stageLarge: {

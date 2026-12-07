@@ -256,3 +256,72 @@ export const RoundPlayers = memo(function RoundPlayers({
     </Box>
   );
 });
+
+/** How many avatars the phone strip shows before it says "+N". */
+const STRIP_AVATARS = 6;
+
+/**
+ * The phone version of the round's players during speed choice: one slim
+ * row of avatars (a tick on those who answered) and how many are in, so the
+ * answers keep the screen.
+ */
+export const RoundPlayerStrip = memo(function RoundPlayerStrip({
+  players,
+  currentPlayerId,
+}: {
+  players: RoundPlayerStatus[];
+  currentPlayerId: string;
+}) {
+  const heat = useHeat();
+  const answered = players.filter((p) => p.done).length;
+  // You first, then everyone else in room order, so nobody jumps around.
+  const shown = [
+    ...players.filter((p) => p.playerId === currentPlayerId),
+    ...players.filter((p) => p.playerId !== currentPlayerId),
+  ].slice(0, STRIP_AVATARS);
+  const more = players.length - shown.length;
+  return (
+    <Stack
+      direction="row"
+      alignItems="center"
+      spacing={1.25}
+      sx={{
+        bgcolor: 'background.paper',
+        borderRadius: '20px',
+        px: 1.75,
+        py: 1,
+        boxShadow: panelShadow(heat, '0 12px 28px -22px rgba(20,33,63,0.3)'),
+      }}
+    >
+      <Stack direction="row" sx={{ pl: 1, flexShrink: 0 }}>
+        {shown.map((p) => (
+          <Box key={p.playerId} sx={{ ml: -1, borderRadius: '50%', bgcolor: 'background.paper', p: '2px' }}>
+            <PlayerAvatar id={p.playerId} size={34} done={p.done} />
+          </Box>
+        ))}
+        {more > 0 && (
+          <Box
+            sx={{
+              ml: -1,
+              width: 38,
+              height: 38,
+              borderRadius: '50%',
+              bgcolor: 'rgba(20,33,63,0.08)',
+              border: '2px solid #fff',
+              display: 'grid',
+              placeItems: 'center',
+              fontWeight: 700,
+              fontSize: '0.85rem',
+              color: 'text.secondary',
+            }}
+          >
+            +{more}
+          </Box>
+        )}
+      </Stack>
+      <Typography color="text.secondary" fontWeight={700} noWrap sx={{ fontSize: '1rem', fontVariantNumeric: 'tabular-nums' }}>
+        {answered} of {players.length} answered
+      </Typography>
+    </Stack>
+  );
+});

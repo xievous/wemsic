@@ -1,6 +1,6 @@
-import { Stack } from '@mui/material';
+import { Box, Stack } from '@mui/material';
 import { TRIVIA_QUESTIONS } from '@wemsic/shared';
-import { RoundPlayers } from '../../components/RoundPlayers';
+import { RoundPlayers, RoundPlayerStrip } from '../../components/RoundPlayers';
 import { AnswerStatus, McqOptions, TypingInput } from './AnswerControls';
 import { RoundLayout } from './RoundLayout';
 import { RoundReveal } from './RoundReveal';
@@ -50,10 +50,12 @@ export function PlayerView({
   if (!round) return <CueingUpSpinner />;
 
   const isTyping = round.gameMode === 'typing';
+  const isSpeed = round.gameMode === 'speed_choice' && !!round.options;
   return (
     <RoundLayout
+      fitPhone={isSpeed}
       game={
-        <Stack spacing={3}>
+        <Stack spacing={{ xs: isSpeed ? 1.5 : 3, sm: 3 }} sx={{ flex: 1, minHeight: 0 }}>
           <Stage
             roomCode={roomCode}
             roundIndex={round.roundIndex}
@@ -64,22 +66,27 @@ export function PlayerView({
             question={round.trivia && TRIVIA_QUESTIONS[round.trivia]}
             lastCall={lastCall}
             heat={heat}
+            lockedIn={isSpeed && answers.mcqAnswered}
           />
 
-          <AnswerStatus
-            isTyping={isTyping}
-            mcqAnswered={answers.mcqAnswered}
-            myBothCorrect={myBothCorrect}
-            trivia={round.trivia}
-            triviaLocked={triviaLocked}
-          />
+          {/* Speed choice says "Locked in" on the stage, so tapping moves nothing. */}
+          {isTyping && (
+            <AnswerStatus
+              isTyping
+              mcqAnswered={false}
+              myBothCorrect={myBothCorrect}
+              trivia={round.trivia}
+              triviaLocked={triviaLocked}
+            />
+          )}
 
-          {round.gameMode === 'speed_choice' && round.options && (
+          {isSpeed && (
             <McqOptions
-              options={round.options}
+              options={round.options!}
               selectedOption={answers.selectedOption}
               answered={answers.mcqAnswered}
               onSelect={answers.selectOption}
+              fill
             />
           )}
           {isTyping && (
@@ -96,14 +103,23 @@ export function PlayerView({
         </Stack>
       }
       players={
-        <RoundPlayers
-          players={playerStatuses}
-          currentPlayerId={playerId}
-          gameMode={round.gameMode}
-          showOthersGuesses={showOthersGuesses}
-          roundIndex={round.roundIndex}
-          trivia={round.trivia}
-        />
+        <>
+          {isSpeed && (
+            <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
+              <RoundPlayerStrip players={playerStatuses} currentPlayerId={playerId} />
+            </Box>
+          )}
+          <Box sx={{ display: { xs: isSpeed ? 'none' : 'block', sm: 'block' } }}>
+            <RoundPlayers
+              players={playerStatuses}
+              currentPlayerId={playerId}
+              gameMode={round.gameMode}
+              showOthersGuesses={showOthersGuesses}
+              roundIndex={round.roundIndex}
+              trivia={round.trivia}
+            />
+          </Box>
+        </>
       }
     />
   );

@@ -162,7 +162,7 @@ export function Game() {
   const maxWidth = isPresenter ? (inRound ? 'xl' : 'lg') : inRound && !isPad ? 'lg' : 'md';
 
   return (
-    <Layout maxWidth={maxWidth} heat={heat}>
+    <Layout maxWidth={maxWidth} heat={heat} phoneRound={inRound && !isPresenter}>
       <HeatContext.Provider value={heat}>
         {isPresenter ? (
           <PresenterView {...viewProps} />

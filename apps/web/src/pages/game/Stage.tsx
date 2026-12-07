@@ -23,6 +23,7 @@ export function Stage({
   presenter = false,
   lastCall = false,
   heat = 0,
+  lockedIn = false,
 }: {
   roomCode: string;
   roundIndex: number;
@@ -37,20 +38,26 @@ export function Stage({
   lastCall?: boolean;
   /** Final-stretch heat, 0 to 3 (see stretchHeat). */
   heat?: Heat;
+  /** Speed choice: this player has answered, so the title says so. */
+  lockedIn?: boolean;
 }) {
   const { enabled: audioEnabled, enableAudio, volume, setVolume, effectsOn, setEffectsOn } = useAudio();
   const seconds = (timeLeft / 1000).toFixed(1);
   const low = lastCall || timeLeft <= 5000;
   const stage = HEAT_THEME[heat];
   // Eko's width, and the gap kept clear for it (the svg is 1.16 times taller than wide).
-  const eko = presenter ? { xs: 110, sm: 200 } : { xs: 84, sm: 140 };
+  // Phones get a tighter card so all four answers fit under it.
+  const eko = presenter ? { xs: 110, sm: 200 } : { xs: 68, sm: 140 };
   return (
     <Box
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        borderRadius: presenter ? '32px' : '28px',
-        p: presenter ? { xs: 3, sm: 4.5 } : { xs: 2.5, sm: 3.5 },
+        // In a phone-fitted round the answers give up height, never the stage.
+        flexShrink: 0,
+        borderRadius: presenter ? '32px' : { xs: '24px', sm: '28px' },
+        px: presenter ? { xs: 3, sm: 4.5 } : { xs: 2, sm: 3.5 },
+        py: presenter ? { xs: 3, sm: 4.5 } : { xs: 1.75, sm: 3.5 },
         color: '#fff',
         background: stage.stage,
         boxShadow: [stage.stageRing, '0 30px 60px -30px rgba(14,26,60,0.75)'].filter(Boolean).join(', '),
@@ -70,7 +77,7 @@ export function Stage({
                   fontWeight: 700,
                   letterSpacing: '0.06em',
                   textTransform: 'uppercase',
-                  fontSize: presenter ? { xs: '1.1rem', sm: '1.5rem' } : { xs: '0.95rem', sm: '1.15rem' },
+                  fontSize: presenter ? { xs: '1.1rem', sm: '1.5rem' } : { xs: '0.8rem', sm: '1.15rem' },
                 }}
               >
                 {heat === 3 ? 'Last round' : `Round ${roundIndex + 1} of ${totalRounds}`}
@@ -90,11 +97,12 @@ export function Stage({
               <Typography
                 variant="h5"
                 sx={{
-                  color: '#fff',
-                  fontSize: presenter ? { xs: '1.8rem', sm: '2.6rem' } : { xs: '1.5rem', sm: '2rem' },
+                  color: lockedIn ? '#88F0C8' : '#fff',
+                  whiteSpace: 'nowrap',
+                  fontSize: presenter ? { xs: '1.8rem', sm: '2.6rem' } : { xs: '1.35rem', sm: '2rem' },
                 }}
               >
-                Now playing
+                {lockedIn ? 'Locked in' : 'Now playing'}
               </Typography>
             </Stack>
           </Box>
@@ -106,14 +114,14 @@ export function Stage({
                 lineHeight: 1,
                 fontSize: presenter
                   ? { xs: '4rem', sm: '6.5rem' }
-                  : { xs: '3.2rem', sm: '4.6rem' },
+                  : { xs: '2.75rem', sm: '4.6rem' },
                 color: heat === 3 ? '#FFD27A' : low ? '#FFB020' : '#fff',
                 transition: 'color 200ms ease',
               }}
             >
               {seconds}
             </Typography>
-            <Typography sx={{ opacity: 0.75, fontSize: presenter ? { xs: '1rem', sm: '1.3rem' } : '1rem' }}>
+            <Typography sx={{ opacity: 0.75, fontSize: presenter ? { xs: '1rem', sm: '1.3rem' } : { xs: '0.8rem', sm: '1rem' } }}>
               seconds left
             </Typography>
           </Box>
@@ -123,13 +131,13 @@ export function Stage({
           <Typography
             component="h2"
             sx={{
-              mt: presenter ? 3 : 2,
+              mt: presenter ? 3 : { xs: 1.25, sm: 2 },
               fontFamily: '"Fredoka", sans-serif',
               fontWeight: 700,
               lineHeight: 1.15,
               fontSize: presenter
                 ? { xs: '2rem', sm: '3.2rem' }
-                : { xs: '1.5rem', sm: '2.1rem' },
+                : { xs: '1.35rem', sm: '2.1rem' },
               color: '#fff',
               animation: `${popIn} 0.45s cubic-bezier(0.16,1,0.3,1)`,
             }}
@@ -140,8 +148,8 @@ export function Stage({
 
         <Box
           sx={{
-            mt: presenter ? 3.5 : 2.5,
-            mb: presenter ? 2 : 1.5,
+            mt: presenter ? 3.5 : { xs: 1.25, sm: 2.5 },
+            mb: presenter ? 2 : { xs: 1.25, sm: 1.5 },
             display: 'flex',
             alignItems: 'flex-end',
             minHeight: { xs: Math.ceil(eko.xs * 1.16), sm: 0 },

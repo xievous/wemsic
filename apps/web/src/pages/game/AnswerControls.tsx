@@ -1,4 +1,5 @@
 import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import ChangeHistoryRoundedIcon from '@mui/icons-material/ChangeHistoryRounded';
 import CircleRoundedIcon from '@mui/icons-material/CircleRounded';
 import SquareRoundedIcon from '@mui/icons-material/SquareRounded';
@@ -18,17 +19,23 @@ const TILE_SHAPES = [
   FavoriteRoundedIcon,
 ];
 
-/** Tappable speed-choice tiles for players and pads. */
+/**
+ * Tappable speed-choice tiles for players and pads. With `fill`, phones get
+ * one full-width row per answer, sharing the height their parent leaves, so
+ * every answer fits on screen without scrolling.
+ */
 export function McqOptions({
   options,
   selectedOption,
   answered,
   onSelect,
+  fill = false,
 }: {
   options: McqOption[];
   selectedOption: McqOption | null;
   answered: boolean;
   onSelect: (option: McqOption) => void;
+  fill?: boolean;
 }) {
   function handlePointerDown(e: React.PointerEvent, option: McqOption) {
     if (answered || e.button !== 0) return;
@@ -47,8 +54,15 @@ export function McqOptions({
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-        gap: 2,
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' },
+        gap: { xs: fill ? 1.25 : 2, sm: 2 },
+        ...(fill && {
+          flex: { xs: 1, sm: 'none' },
+          minHeight: 0,
+          gridTemplateRows: { xs: `repeat(${options.length}, minmax(56px, 1fr))`, sm: 'none' },
+          // Room for the bottom row's drop shadow.
+          pb: { xs: '6px', sm: 0 },
+        }),
       }}
     >
       {options.map((opt, i) => {
@@ -67,8 +81,10 @@ export function McqOptions({
               position: 'relative',
               cursor: answered ? 'default' : 'pointer',
               borderRadius: '22px',
-              px: { xs: 2.5, sm: 3 },
-              py: { xs: 2.5, sm: 3.5 },
+              px: { xs: 2.25, sm: 3 },
+              py: { xs: fill ? 0.75 : 2.5, sm: 3.5 },
+              pr: isSelected ? { xs: 7, sm: 8 } : undefined,
+              minHeight: 0,
               display: 'flex',
               alignItems: 'center',
               gap: 2,
@@ -85,9 +101,41 @@ export function McqOptions({
             }}
           >
             <Shape sx={{ fontSize: { xs: 30, sm: 38 }, flexShrink: 0, opacity: 0.95 }} />
-            <Typography fontWeight={700} sx={{ fontSize: { xs: '1.2rem', sm: '1.5rem' }, lineHeight: 1.2 }}>
+            <Typography
+              fontWeight={700}
+              sx={{
+                fontSize: { xs: '1.2rem', sm: '1.5rem' },
+                lineHeight: 1.2,
+                ...(fill && {
+                  display: '-webkit-box',
+                  WebkitBoxOrient: 'vertical',
+                  WebkitLineClamp: { xs: 2, sm: 'none' },
+                  overflow: 'hidden',
+                }),
+              }}
+            >
               {opt.label}
             </Typography>
+            {isSelected && (
+              <Box
+                aria-hidden
+                sx={{
+                  position: 'absolute',
+                  right: { xs: 16, sm: 20 },
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  width: { xs: 32, sm: 38 },
+                  height: { xs: 32, sm: 38 },
+                  borderRadius: '50%',
+                  bgcolor: '#fff',
+                  color: c.shadow,
+                  display: 'grid',
+                  placeItems: 'center',
+                }}
+              >
+                <CheckRoundedIcon sx={{ fontSize: { xs: 22, sm: 26 } }} />
+              </Box>
+            )}
           </Box>
         );
       })}

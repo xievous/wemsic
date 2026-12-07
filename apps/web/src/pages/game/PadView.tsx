@@ -7,6 +7,7 @@ import { AnswerStatus, McqOptions, TypingInput } from './AnswerControls';
 import type { GameViewProps } from './types';
 import { useRoundAnswers } from './useRoundAnswers';
 import { missedPickNote } from './pickNote';
+import { PHONE_FIT_HEIGHT } from './RoundLayout';
 import { CueingUpSpinner } from './Waiting';
 
 /**
@@ -45,8 +46,13 @@ export function PadView({
   if (!round) return <CueingUpSpinner />;
 
   const isTyping = round.gameMode === 'typing';
+  const isSpeed = round.gameMode === 'speed_choice' && !!round.options;
   return (
-    <Stack spacing={2.5}>
+    // Speed choice on a phone: exactly one screen, the answers filling what's left.
+    <Stack
+      spacing={2.5}
+      sx={isSpeed ? { height: { xs: PHONE_FIT_HEIGHT, sm: 'auto' } } : undefined}
+    >
       <Box
         sx={{
           display: 'flex',
@@ -70,6 +76,7 @@ export function PadView({
       <Box
         sx={{
           height: 8,
+          flexShrink: 0,
           borderRadius: 999,
           bgcolor: 'rgba(20,33,63,0.08)',
           overflow: 'hidden',
@@ -97,12 +104,13 @@ export function PadView({
         triviaLocked={triviaLocked}
       />
 
-      {round.gameMode === 'speed_choice' && round.options && (
+      {isSpeed && (
         <McqOptions
-          options={round.options}
+          options={round.options!}
           selectedOption={answers.selectedOption}
           answered={answers.mcqAnswered}
           onSelect={answers.selectOption}
+          fill
         />
       )}
       {isTyping && (
