@@ -89,11 +89,14 @@ export function Layout({
   children,
   maxWidth = 'sm',
   hideWordmark = false,
+  phoneRound = false,
   heat = 0,
 }: {
   children: ReactNode;
   maxWidth?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   hideWordmark?: boolean;
+  /** A round on a phone: no wordmark and less padding, so the round gets the whole screen. */
+  phoneRound?: boolean;
   /** Final-stretch heat: the page warms from blue to red. */
   heat?: Heat;
 }) {
@@ -125,9 +128,13 @@ export function Layout({
 
       <Container
         maxWidth={maxWidth}
-        sx={{ position: 'relative', zIndex: 1, py: { xs: 3, sm: 5 } }}
+        sx={{ position: 'relative', zIndex: 1, py: { xs: phoneRound ? 2 : 3, sm: 5 } }}
       >
-        {!hideWordmark && <Wordmark />}
+        {!hideWordmark && (
+          <Box sx={{ display: phoneRound ? { xs: 'none', sm: 'block' } : 'block' }}>
+            <Wordmark />
+          </Box>
+        )}
         {children}
       </Container>
     </Box>
